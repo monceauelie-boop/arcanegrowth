@@ -432,6 +432,9 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .recap div{display:flex;justify-content:space-between;gap:14px}
 .recap span{color:var(--muted)}
 .done{text-align:center;padding:30px 0}
+.cal{border-radius:20px;overflow:hidden;border:1px solid var(--trait);background:#fff}
+.cal iframe{display:block;border:0;width:100%;height:720px}
+@media (max-width:560px){.cal iframe{height:820px}}
 .done .ic{width:80px;height:80px;border-radius:50%;display:grid;place-items:center;margin:0 auto 22px;background:var(--bleuClair);color:var(--bleu)}
 .done .ic svg{width:36px;height:36px}
 
@@ -886,7 +889,9 @@ footer .bottom{margin-top:48px;padding-top:22px;border-top:1px solid rgba(157,17
             </div>
           </div>
           <div class="wstep" data-s="4">
-            <div class="done"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h3>Merci, votre demande est prête.</h3><p class="muted" id="doneMsg" style="max-width:40ch;margin:10px auto 0">Votre messagerie s'ouvre pour l'envoyer.</p></div>
+            <h3>Choisissez votre créneau.</h3><p>Un échange d'une heure en visio Google Meet. Le lien de la visio vous est envoyé par email dès la réservation.</p>
+            <div class="cal"><iframe src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ2qCDRaCXRfeQIBBWK6TzSnFSB6FQf5gzH7lonHhnCq4fVIb38aOIUv14YfgaUlpE5eLan15sz_?gv=true" title="Prendre rendez vous en visio" loading="lazy"></iframe></div>
+            <button type="button" class="btn btn-s" id="wback" style="margin-top:18px">Modifier mes réponses</button>
           </div>
           <p class="err" id="werr" role="alert"></p>
           <div class="wnav" id="wnav"><button type="button" class="btn btn-s" id="wprev" style="visibility:hidden">Retour</button><button type="button" class="btn btn-p" id="wnext">Continuer <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></button></div>
@@ -1115,7 +1120,7 @@ function wshow(i){
   $('#wprog').style.width = Math.min(100, (i + 1) * 25) + '%';
   $('#wprev').style.visibility = i > 0 && i < 4 ? 'visible' : 'hidden';
   $('#wnav').style.display = i === 4 ? 'none' : 'flex';
-  $('#wnext').firstChild.textContent = i === 3 ? 'Envoyer ma demande ' : 'Continuer ';
+  $('#wnext').firstChild.textContent = i === 3 ? 'Choisir mon créneau ' : 'Continuer ';
   werr.textContent = '';
 }
 function wcheck(){
@@ -1132,14 +1137,14 @@ function wcheck(){
 }
 $$('input[type=radio]', wiz).forEach(r => r.addEventListener('change', () => { if ((ws === 0 && r.name === 'profil') || (ws === 1 && r.name === 'besoin')) setTimeout(() => { if (!wcheck()) wshow(ws + 1); }, 260); }));
 $('#wprev').onclick = () => wshow(ws - 1);
+$('#wback').onclick = () => wshow(3);
 $('#wnext').onclick = () => {
   const e = wcheck(); if (e) { werr.textContent = e; return; }
   if (ws < 3) return wshow(ws + 1);
   const f = wiz, plat = $$('input[name=plat]:checked', f).map(x => x.value).join(' et ') || 'Non précisé';
   const body = `Profil : ${f.profil.value}\nBesoin : ${f.besoin.value}\nFormule : ${f.formule.value}\nPlateformes : ${plat}\nÉchéance : ${f.delai.value}\n\nProjet :\n${f.projet.value}\n\nNom : ${f.nom.value}\nEntreprise : ${f.societe.value || ''}\nEmail : ${f.email.value}\nTéléphone : ${f.tel.value || ''}\nCréneau préféré : ${f.creneau.value}`;
-  if (!CONTACT_EMAIL) { werr.textContent = 'Adresse de réception à configurer avant la mise en ligne.'; return; }
-  location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Échange gratuit, ' + f.nom.value)}&body=${encodeURIComponent(body)}`;
   wshow(4);
+  $('.wmain').scrollIntoView({behavior: RM ? 'auto' : 'smooth', block:'start'});
 };
 wshow(0);
 
