@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arcane Growth</title>
+<meta name="description" content="Arcane Growth conçoit et développe des applications mobiles iOS et Android pour les entreprises et les particuliers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 120'%3E%3Cpath d='M12 116 L50 6 L88 116' fill='none' stroke='%231F3FBF' stroke-width='12'/%3E%3Ccircle cx='50' cy='70' r='9' fill='%23D7263D'/%3E%3Cpath d='M45 74 L55 74 L58 96 L42 96 Z' fill='%23D7263D'/%3E%3C/svg%3E">
+<style>
+:root{
+  --marine:#0B1F4D;--bleu:#1F3FBF;--rouge:#D7263D;--nuit:#050B1F;--neon:#4D7CFF;--neonR:#FF3355;--lavande:#9DB0F2;
+  --bg:#F5F7FC;--blanc:#FFFFFF;--ink:#0B1F4D;--muted:#59657F;--trait:rgba(11,31,77,.09);--trait2:rgba(11,31,77,.16);
+  --bleuClair:#EAF0FF;--rougeClair:#FDECEF;
+  --tri:linear-gradient(90deg,#1F3FBF,#B9C6F5 45%,#F6B9C1 55%,#D7263D);
+  --ombre:0 1px 2px rgba(11,31,77,.04),0 12px 40px rgba(11,31,77,.07);
+  --ombre2:0 2px 4px rgba(11,31,77,.05),0 24px 60px rgba(11,31,77,.12);
+  --sans:"Sora",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{font-family:var(--sans);font-size:16px;line-height:1.65;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4{font-weight:600;letter-spacing:-.022em;line-height:1.1;text-wrap:balance}
+p{text-wrap:pretty}
+.c{width:min(1180px,100% - 40px);margin-inline:auto}
+.narrow{width:min(820px,100% - 40px);margin-inline:auto}
+.muted{color:var(--muted)}
+.grad{background:linear-gradient(90deg,#1F3FBF,#6A3FBF 55%,#D7263D);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--bleu);background:var(--bleuClair);border-radius:999px;padding:6px 14px}
+.kicker i{width:7px;height:7px;border-radius:50%;background:var(--rouge)}
+:focus-visible{outline:2px solid var(--neon);outline-offset:3px;border-radius:8px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* boutons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font-size:15.5px;font-weight:500;border:1px solid transparent;cursor:pointer;transition:transform .25s,box-shadow .25s,background .25s,border-color .25s,color .25s;white-space:nowrap}
+.btn svg{width:17px;height:17px;transition:transform .25s}
+.btn:hover{transform:translateY(-2px)}
+.btn:hover svg.arr{transform:translateX(3px)}
+.btn-p{background:var(--marine);color:#fff;box-shadow:0 10px 30px rgba(11,31,77,.22)}
+.btn-p:hover{box-shadow:0 0 0 4px rgba(77,124,255,.18),0 16px 40px rgba(11,31,77,.3)}
+.btn-s{background:#fff;border-color:var(--trait2);color:var(--ink)}
+.btn-s:hover{border-color:var(--bleu);color:var(--bleu)}
+.btn-w{background:#fff;color:var(--marine)}
+.btn-w:hover{box-shadow:0 0 0 4px rgba(77,124,255,.3),0 0 30px rgba(77,124,255,.5)}
+.btn-sm{min-height:42px;padding:0 18px;font-size:14px}
+
+/* NAV */
+nav{position:fixed;inset:0 0 auto;z-index:50;transition:background .3s,box-shadow .3s}
+nav.sol{background:rgba(255,255,255,.82);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);box-shadow:0 1px 0 var(--trait)}
+nav .c{display:flex;align-items:center;gap:22px;height:74px}
+.logo{display:flex;align-items:center;gap:11px;margin-right:auto}
+.logo svg{width:24px;height:29px}
+.logo .m{display:flex;flex-direction:column;line-height:1}
+.logo b{font-weight:600;font-size:15px;letter-spacing:.2em}
+.logo small{font-family:var(--mono);font-size:10px;letter-spacing:.44em;color:var(--bleu);margin-top:4px}
+.menu{display:flex;align-items:center;gap:4px;font-size:14.5px}
+.menu a{padding:8px 13px;border-radius:999px;color:var(--muted);transition:color .2s,background .2s}
+.menu a:hover{color:var(--ink);background:rgba(11,31,77,.05)}
+.menu a.on{color:var(--ink);background:#fff;box-shadow:var(--ombre)}
+.menu .btn{margin-left:10px;color:#fff;padding:0 18px}
+.menu .btn:hover{background:var(--marine);color:#fff}
+.burger{display:none;width:46px;height:46px;border-radius:999px;border:1px solid var(--trait2);background:#fff;cursor:pointer;place-items:center}
+@media (max-width:1180px){
+  .burger{display:grid}
+  .menu{position:fixed;top:80px;left:12px;right:12px;flex-direction:column;align-items:stretch;gap:2px;padding:12px;border-radius:24px;background:#fff;box-shadow:var(--ombre2);opacity:0;transform:translateY(-8px) scale(.98);pointer-events:none;transition:.25s}
+  .menu.open{opacity:1;transform:none;pointer-events:auto}
+  .menu a{padding:13px 14px;font-size:16px}
+  .menu .btn{margin:8px 0 0}
+}
+.fab{position:fixed;right:16px;bottom:16px;z-index:45;display:none;box-shadow:0 16px 40px rgba(11,31,77,.35)}
+@media (max-width:1180px){.fab{display:inline-flex}}
+.fab.hide{opacity:0;pointer-events:none;transform:translateY(10px)}
+
+/* PAGES */
+.page{display:none;min-height:100vh}
+.page.on{display:block;animation:pg .6s cubic-bezier(.2,.7,.2,1)}
+@keyframes pg{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+section{padding:clamp(72px,9vw,120px) 0}
+.ph{padding:clamp(130px,14vw,170px) 0 clamp(48px,6vw,72px);text-align:center;position:relative;overflow:hidden}
+.ph::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 50% 0%,#E3EAFF,transparent 70%);z-index:-1}
+.ph h1{font-size:clamp(38px,6vw,68px);margin:22px auto 18px;max-width:16ch}
+.ph p{font-size:clamp(16.5px,1.5vw,19px);color:var(--muted);max-width:58ch;margin:0 auto}
+.center{text-align:center}
+.sh{text-align:center;max-width:720px;margin:0 auto clamp(40px,5vw,60px)}
+.sh h2{font-size:clamp(30px,4.4vw,50px);margin:18px 0 14px}
+.sh p{color:var(--muted);font-size:17px}
+.card{background:#fff;border:1px solid var(--trait);border-radius:26px;box-shadow:var(--ombre)}
+
+/* HERO */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;padding:84px 0 clamp(48px,7vh,80px)}
+
+.hero .bgc{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 28%,#DCE5FF 0%,#EEF2FC 45%,var(--bg) 75%)}
+.hero .floor{position:absolute;left:-25%;right:-25%;bottom:-6%;height:46%;background-image:linear-gradient(rgba(31,63,191,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(31,63,191,.13) 1px,transparent 1px);background-size:64px 64px;transform:perspective(600px) rotateX(64deg);transform-origin:50% 100%;-webkit-mask:linear-gradient(transparent,#000 60%);mask:linear-gradient(transparent,#000 60%);animation:fl 4s linear infinite}
+@keyframes fl{to{background-position:0 64px}}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;opacity:.38}
+.hero .txt{position:relative;z-index:2;max-width:900px;padding:0 20px}
+.hero h1{text-shadow:0 2px 30px rgba(245,247,252,.9)}
+.hero h1{font-size:clamp(38px,6vw,78px);margin:0 auto 22px;max-width:15ch}
+.hero p{font-size:clamp(16.5px,1.6vw,19.5px);color:var(--muted);max-width:52ch;margin:0 auto}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:36px}
+.hero .hint{margin-top:22px;font-size:13.5px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:8px}
+.hero .hint svg{width:16px;height:16px;color:var(--bleu)}
+
+/* tuiles accueil */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media (max-width:1000px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.tiles{grid-template-columns:1fr}}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:34px 26px 30px;border-radius:26px;background:#fff;border:1px solid var(--trait);box-shadow:var(--ombre);transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s;overflow:hidden;isolation:isolate}
+.tile::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 60% at var(--mx,50%) var(--my,0%),var(--h,#EAF0FF),transparent 70%);opacity:0;transition:opacity .3s}
+.tile:hover{transform:translateY(-6px);box-shadow:var(--ombre2)}
+.tile:hover::before{opacity:1}
+.tile .ic{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:var(--bleuClair);color:var(--bleu);margin-bottom:22px;transition:transform .4s}
+.tile:hover .ic{transform:rotate(-6deg) scale(1.06)}
+.tile .ic svg{width:28px;height:28px}
+.tile h3{font-size:20px;margin-bottom:8px}
+.tile p{font-size:14.5px;color:var(--muted)}
+.tile .go{margin-top:20px;font-size:14px;font-weight:500;color:var(--bleu);display:inline-flex;align-items:center;gap:6px}
+.tile .go svg{width:15px;height:15px;transition:transform .25s}
+.tile:hover .go svg{transform:translateX(4px)}
+
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:820px){.duo{grid-template-columns:1fr}}
+.aud{padding:clamp(30px,4vw,48px);border-radius:28px;text-align:center;position:relative;overflow:hidden}
+.aud.b2b{background:var(--marine);color:#fff}
+.aud.b2b::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:var(--tri)}
+.aud.b2c{background:#fff;border:1px solid var(--trait);box-shadow:var(--ombre)}
+.aud .ic{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;margin:0 auto 22px}
+.aud.b2b .ic{background:rgba(255,255,255,.1);color:#fff}
+.aud.b2c .ic{background:var(--rougeClair);color:var(--rouge)}
+.aud h3{font-size:clamp(24px,2.8vw,32px);margin-bottom:12px}
+.aud p{max-width:40ch;margin:0 auto}
+.aud.b2b p{color:#C9D3F5}
+.aud.b2c p{color:var(--muted)}
+
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:f}
+@media (max-width:900px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.flow{grid-template-columns:1fr}}
+.flow div{text-align:center;padding:30px 22px;background:#fff;border:1px solid var(--trait);border-radius:24px;box-shadow:var(--ombre);position:relative}
+.flow div::before{counter-increment:f;content:"0" counter(f);display:grid;place-items:center;width:46px;height:46px;margin:0 auto 18px;border-radius:50%;background:var(--bleuClair);color:var(--bleu);font-family:var(--mono);font-size:13px;font-weight:500}
+.flow h3{font-size:18px;margin-bottom:6px}
+.flow p{font-size:14.5px;color:var(--muted)}
+
+/* bandeau CTA */
+.band{padding:clamp(40px,6vw,72px) 0 clamp(72px,9vw,110px)}
+.cta-box{position:relative;overflow:hidden;border-radius:32px;background:var(--nuit);color:#fff;text-align:center;padding:clamp(48px,7vw,88px) 24px;isolation:isolate}
+.cta-box::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(50% 80% at 20% 0%,rgba(77,124,255,.45),transparent 70%),radial-gradient(40% 70% at 85% 100%,rgba(255,51,85,.3),transparent 70%)}
+.cta-box::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--tri)}
+.cta-box .k{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--lavande);border:1px solid rgba(157,176,242,.3);border-radius:999px;padding:6px 14px}
+.cta-box h2{font-size:clamp(30px,4.6vw,54px);margin:22px auto 16px;max-width:18ch}
+.cta-box p{color:#C9D3F5;max-width:50ch;margin:0 auto 32px;font-size:17px}
+.cta-box .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.cta-box .btn-g{border-color:rgba(157,176,242,.4);color:#fff}
+.cta-box .btn-g:hover{border-color:#fff}
+
+/* FORMULES */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:960px){.plans{grid-template-columns:1fr}}
+.plan{position:relative;text-align:left;padding:32px;border-radius:28px;background:#fff;border:1.5px solid var(--trait);box-shadow:var(--ombre);cursor:pointer;transition:transform .3s,box-shadow .3s,border-color .3s;display:flex;flex-direction:column}
+.plan:hover{transform:translateY(-4px);box-shadow:var(--ombre2)}
+.plan[aria-pressed="true"]{border-color:var(--bleu);box-shadow:0 0 0 4px rgba(31,63,191,.1),var(--ombre2)}
+.plan .hd{display:flex;align-items:center;justify-content:space-between}
+.plan .badge{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--bleu);background:var(--bleuClair);padding:5px 12px;border-radius:999px}
+.plan .rad{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--trait2);display:grid;place-items:center;transition:.25s}
+.plan .rad::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--bleu);transform:scale(0);transition:transform .25s}
+.plan[aria-pressed="true"] .rad{border-color:var(--bleu)}
+.plan[aria-pressed="true"] .rad::after{transform:scale(1)}
+.plan h3{font-size:26px;margin:26px 0 8px}
+.plan .ex{font-size:14.5px;color:var(--muted);min-height:48px}
+.plan .pr{margin-top:24px;padding-top:22px;border-top:1px solid var(--trait)}
+.plan .pr small{display:block;font-size:13px;color:var(--muted)}
+.plan .pr b{font-size:34px;font-weight:600;letter-spacing:-.03em}
+.plan .pr span{display:block;font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-top:4px}
+.plan .lvl{display:flex;gap:6px;margin-top:22px}
+.plan .lvl i{flex:1;height:6px;border-radius:6px;background:var(--bleuClair)}
+.plan .lvl i.on{background:var(--bleu)}
+
+.cmp{overflow-x:auto;border-radius:28px;background:#fff;border:1px solid var(--trait);box-shadow:var(--ombre)}
+.cmp table{width:100%;border-collapse:collapse;min-width:720px}
+.cmp th,.cmp td{padding:17px 22px;text-align:center;font-size:14.5px;border-bottom:1px solid var(--trait)}
+.cmp th:first-child,.cmp td:first-child{text-align:left;color:var(--ink);font-weight:500;width:34%}
+.cmp thead th{position:sticky;top:0;background:#fff;font-size:15.5px;font-weight:600;padding-top:24px;padding-bottom:20px;cursor:pointer;transition:background .25s,color .25s}
+.cmp thead th small{display:block;font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:400;margin-top:4px}
+.cmp tbody tr:last-child td{border-bottom:0}
+.cmp tbody tr:hover td{background:#FAFBFF}
+.cmp .col-on{background:#F3F6FF!important}
+.cmp thead th.col-on{color:var(--bleu)}
+.cmp .ok{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--bleuClair);color:var(--bleu)}
+.cmp .no{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#F1F2F6;color:#A3ABC0}
+.cmp .ok svg,.cmp .no svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cmp .grp td{background:var(--bg);font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:12px 22px;font-weight:500}
+.note{font-size:13.5px;color:var(--muted);text-align:center;margin-top:18px}
+
+/* estimateur */
+.calc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);border-radius:30px;overflow:hidden;box-shadow:var(--ombre2);border:1px solid var(--trait)}
+@media (max-width:900px){.calc{grid-template-columns:1fr}}
+.calc .in{background:#fff;padding:clamp(26px,3.6vw,44px);display:grid;gap:32px}
+.lab{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;font-size:14.5px;font-weight:500}
+.lab output{font-family:var(--mono);font-size:14px;color:var(--bleu)}
+.seg{display:grid;gap:8px;grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}
+.seg button{border:1.5px solid var(--trait);background:var(--bg);border-radius:16px;padding:14px 10px;cursor:pointer;font-size:14px;font-weight:500;transition:.2s;line-height:1.3}
+.seg button small{display:block;font-family:var(--mono);font-size:11.5px;color:var(--muted);font-weight:400;margin-top:3px}
+.seg button:hover{border-color:rgba(31,63,191,.35)}
+.seg button[aria-pressed="true"]{background:var(--marine);border-color:var(--marine);color:#fff}
+.seg button[aria-pressed="true"] small{color:var(--lavande)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--bleu) var(--fill,0%),#E3E8F4 var(--fill,0%));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid var(--bleu);box-shadow:0 4px 14px rgba(31,63,191,.35)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--bleu);box-shadow:0 4px 14px rgba(31,63,191,.35)}
+.ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:10px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;padding:18px 20px;border-radius:18px;background:var(--bg);border:1.5px solid var(--trait)}
+.sw b{display:block;font-weight:500;font-size:15px}
+.sw small{font-size:13.5px;color:var(--muted)}
+.sw input{appearance:none;-webkit-appearance:none;flex:none;width:50px;height:30px;border-radius:999px;background:#D5DBEA;position:relative;cursor:pointer;transition:.25s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15);transition:transform .25s}
+.sw input:checked{background:var(--bleu)}
+.sw input:checked::after{transform:translateX(20px)}
+.calc .out{background:var(--nuit);color:#C9D3F5;padding:clamp(26px,3.6vw,44px);display:flex;flex-direction:column;position:relative;overflow:hidden;isolation:isolate}
+.calc .out::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 60% at 100% 0%,rgba(77,124,255,.35),transparent 70%)}
+.calc .out::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--tri)}
+.calc .out .t{font-size:14px;color:var(--lavande)}
+.calc .out .big{font-size:clamp(44px,5.6vw,66px);font-weight:600;color:#fff;letter-spacing:-.035em;line-height:1;margin:12px 0 8px;font-variant-numeric:tabular-nums}
+.calc .out .f{font-family:var(--mono);font-size:13px;color:var(--lavande)}
+.split{margin-top:30px}
+.split .bar{display:flex;height:12px;border-radius:12px;overflow:hidden;gap:3px}
+.split .bar i{flex:1;background:var(--neon);box-shadow:0 0 14px rgba(77,124,255,.6)}
+.split .bar i+i{background:#FF5A75;box-shadow:0 0 14px rgba(255,51,85,.5)}
+.split dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.split dt{font-size:13px;color:var(--lavande)}
+.split dd{font-family:var(--mono);color:#fff;font-size:16px;font-variant-numeric:tabular-nums}
+.mrow{display:flex;justify-content:space-between;margin-top:20px;padding-top:18px;border-top:1px solid rgba(140,165,255,.18);font-size:14.5px}
+.mrow dd{font-family:var(--mono);color:#fff}
+.calc .out .n{font-size:13px;color:var(--lavande);margin:18px 0 24px}
+.calc .out .btn{margin-top:auto;align-self:flex-start}
+
+/* MAINTENANCE */
+.mgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:18px;align-items:stretch}
+@media (max-width:900px){.mgrid{grid-template-columns:1fr}}
+.mcard{padding:clamp(28px,3.6vw,44px)}
+.mcard .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.mcard h3{font-size:clamp(24px,2.6vw,30px)}
+.price{display:flex;align-items:baseline;gap:6px}
+.price b{font-size:clamp(36px,4vw,48px);font-weight:600;letter-spacing:-.03em;line-height:1}
+.price span{color:var(--muted);font-size:15px}
+.incl{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px}
+@media (max-width:620px){.incl{grid-template-columns:1fr}}
+.incl li{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:18px;background:var(--bg);font-size:14.5px;line-height:1.5;transition:background .25s,transform .25s}
+.incl li:hover{background:var(--bleuClair);transform:translateY(-2px)}
+.incl li .ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:#fff;color:var(--bleu);flex:none;box-shadow:0 2px 8px rgba(11,31,77,.06)}
+.incl li .ic svg{width:18px;height:18px}
+.incl li b{display:block;font-weight:600;font-size:14.5px;margin-bottom:2px}
+.incl li span{color:var(--muted);font-size:13.5px}
+.upd{background:var(--marine);color:#C9D3F5;border-radius:26px;padding:clamp(28px,3.6vw,44px);position:relative;overflow:hidden;isolation:isolate}
+.upd::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 50% at 100% 0%,rgba(255,51,85,.3),transparent 70%)}
+.upd h3{color:#fff;font-size:clamp(24px,2.6vw,30px);margin-bottom:10px}
+.upd .price b{color:#fff}
+.upd .price span{color:var(--lavande)}
+.upd table{width:100%;border-collapse:collapse;margin-top:26px;font-size:14.5px}
+.upd td{padding:14px 0;border-top:1px solid rgba(157,176,242,.2)}
+.upd td:nth-child(2){font-family:var(--mono);color:var(--lavande);text-align:center;font-size:13px}
+.upd td:last-child{text-align:right;font-family:var(--mono);color:#fff}
+.upd .ex{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px}
+.upd .ex span{font-size:13px;border:1px solid rgba(157,176,242,.3);border-radius:999px;padding:6px 12px;color:#DDE4FF}
+.vs{margin-top:18px}
+.vs table{width:100%;border-collapse:collapse}
+.vs th,.vs td{padding:16px 22px;font-size:14.5px;border-bottom:1px solid var(--trait);text-align:center}
+.vs th:first-child,.vs td:first-child{text-align:left;font-weight:500}
+.vs thead th{font-size:15px}
+.vs tbody tr:last-child td{border:0}
+
+/* METHODE */
+.steps{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px}
+@media (max-width:900px){.steps{grid-template-columns:1fr}}
+.slist{display:grid;gap:10px;align-content:start}
+.sbtn{display:flex;align-items:center;gap:16px;text-align:left;padding:18px 20px;border-radius:20px;background:#fff;border:1.5px solid var(--trait);cursor:pointer;transition:.25s;position:relative;overflow:hidden}
+.sbtn:hover{border-color:rgba(31,63,191,.35)}
+.sbtn .n{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:13px;background:var(--bg);color:var(--muted);flex:none;transition:.25s}
+.sbtn b{font-weight:600;font-size:16px}
+.sbtn small{display:block;color:var(--muted);font-size:13px}
+.sbtn[aria-selected="true"]{border-color:var(--bleu);box-shadow:0 0 0 4px rgba(31,63,191,.08)}
+.sbtn[aria-selected="true"] .n{background:var(--bleu);color:#fff}
+.sbtn .pg{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--tri)}
+.sbtn[aria-selected="true"] .pg{animation:pgw 7s linear forwards}
+.steps.paused .sbtn .pg{animation-play-state:paused}
+@keyframes pgw{to{width:100%}}
+.sdet{padding:clamp(28px,4vw,48px);display:flex;flex-direction:column;position:relative;overflow:hidden;min-height:420px}
+.sdet .big{position:absolute;right:-10px;top:-30px;font-size:180px;font-weight:700;letter-spacing:-.06em;color:var(--bleuClair);line-height:1;z-index:0}
+.sdet>*{position:relative;z-index:1}
+.sdet .ic{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:var(--marine);color:#fff;margin-bottom:26px}
+.sdet .ic svg{width:28px;height:28px}
+.sdet h3{font-size:clamp(26px,3vw,36px);margin-bottom:14px}
+.sdet p{color:var(--muted);font-size:16.5px;max-width:46ch}
+.sdet .get{margin-top:auto;padding:18px 20px;border-radius:18px;background:var(--bg);display:flex;gap:14px;align-items:flex-start;font-size:14.5px}
+.sdet .get svg{color:var(--bleu);margin-top:2px}
+.sdet .get b{display:block;font-size:13px;font-family:var(--mono);color:var(--bleu);font-weight:500;letter-spacing:.04em}
+.sdet.swap>*{animation:sw .5s cubic-bezier(.2,.7,.2,1)}
+@keyframes sw{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.track{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+@media (max-width:900px){.track{grid-template-columns:1fr}}
+.track h2{font-size:clamp(30px,4vw,46px);margin:18px 0 16px}
+.track p{color:var(--muted);font-size:17px}
+.ui{border-radius:28px;background:#fff;border:1px solid var(--trait);box-shadow:var(--ombre2);overflow:hidden;transform:perspective(1600px) rotateY(-8deg) rotateX(3deg);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.ui:hover{transform:none}
+.ui .bar{display:flex;align-items:center;gap:8px;padding:16px 20px;border-bottom:1px solid var(--trait);background:var(--bg)}
+.ui .bar i{width:10px;height:10px;border-radius:50%;background:#D5DBEA}
+.ui .bar i:first-child{background:var(--rouge)}
+.ui .bar span{margin-left:10px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.ui .body{padding:22px;display:grid;gap:10px}
+.ui .row{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--trait);border-radius:16px;font-size:14.5px}
+.ui .row i{flex:none;width:10px;height:10px;border-radius:50%;background:#D5DBEA}
+.ui .row.ok i{background:var(--bleu)}
+.ui .row.now{border-color:rgba(215,38,61,.35);background:#FFF7F8}
+.ui .row.now i{background:var(--rouge);animation:bl 1.6s infinite}
+.ui .row em{margin-left:auto;font-style:normal;font-family:var(--mono);font-size:12px;color:var(--muted)}
+@keyframes bl{50%{opacity:.3}}
+
+/* CONDITIONS */
+.ready{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:18px}
+@media (max-width:900px){.ready{grid-template-columns:1fr}}
+.chk{padding:clamp(24px,3.4vw,40px);display:grid;gap:12px;align-content:start}
+.chk h3{font-size:22px;margin-bottom:4px}
+.chk>p{color:var(--muted);font-size:14.5px;margin-bottom:8px}
+.ck{display:flex;gap:16px;align-items:flex-start;padding:18px;border-radius:20px;border:1.5px solid var(--trait);cursor:pointer;transition:.25s;background:#fff}
+.ck:hover{border-color:rgba(31,63,191,.35)}
+.ck input{position:absolute;opacity:0;pointer-events:none}
+.ck .box{flex:none;width:28px;height:28px;border-radius:9px;border:1.5px solid var(--trait2);display:grid;place-items:center;transition:.25s}
+.ck .box svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .35s .05s}
+.ck:has(input:checked){border-color:var(--bleu);background:#F6F8FF}
+.ck:has(input:checked) .box{background:var(--bleu);border-color:var(--bleu)}
+.ck:has(input:checked) .box svg{stroke-dashoffset:0}
+.ck:has(input:focus-visible){outline:2px solid var(--neon);outline-offset:2px}
+.ck b{display:block;font-weight:600;font-size:15.5px}
+.ck span{font-size:14px;color:var(--muted)}
+.ring{background:var(--nuit);color:#C9D3F5;border-radius:26px;padding:clamp(28px,3.6vw,44px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;isolation:isolate}
+.ring::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 50% at 50% 30%,rgba(77,124,255,.35),transparent 70%)}
+.ring svg.r{width:200px;height:200px;transform:rotate(-90deg)}
+.ring .bgc{fill:none;stroke:rgba(157,176,242,.15);stroke-width:10}
+.ring .fg{fill:none;stroke:url(#rg);stroke-width:10;stroke-linecap:round;stroke-dasharray:565.5;stroke-dashoffset:565.5;transition:stroke-dashoffset .8s cubic-bezier(.2,.7,.2,1);filter:drop-shadow(0 0 8px rgba(77,124,255,.7))}
+.ring .wrap{position:relative;display:grid;place-items:center}
+.ring .val{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;font-weight:600;color:#fff;letter-spacing:-.03em}
+.ring h3{color:#fff;font-size:22px;margin:24px 0 8px}
+.ring p{font-size:14.5px;max-width:32ch;margin-bottom:24px}
+.ring .btn{opacity:.4;pointer-events:none;transition:opacity .4s}
+.ring.full .btn{opacity:1;pointer-events:auto}
+.pay{padding:clamp(28px,4vw,48px)}
+.pay .top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.pay h3{font-size:clamp(22px,2.6vw,28px)}
+.pay .seg{max-width:460px;width:100%}
+.timeline{margin-top:34px;position:relative}
+.timeline .line{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.timeline .line div{height:56px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;color:#fff;font-weight:500;font-size:14.5px;transform-origin:left;animation:grow 1s cubic-bezier(.2,.7,.2,1) both}
+.timeline .line div:first-child{background:linear-gradient(90deg,var(--bleu),#4D7CFF)}
+.timeline .line div:last-child{background:linear-gradient(90deg,#E8455E,var(--rouge));animation-delay:.2s}
+@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
+.timeline .line b{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums}
+.timeline .lbl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px;font-size:13.5px;color:var(--muted)}
+.timeline .lbl span:last-child{text-align:right}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.rules{grid-template-columns:1fr}}
+.rule{perspective:1200px;min-height:250px;cursor:pointer}
+.rule .in{position:relative;width:100%;height:100%;min-height:250px;transition:transform .8s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.rule:hover .in,.rule.flip .in{transform:rotateY(180deg)}
+.rule .f,.rule .b{position:absolute;inset:0;border-radius:26px;padding:30px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.rule .f{background:#fff;border:1px solid var(--trait);box-shadow:var(--ombre)}
+.rule .b{background:var(--marine);color:#C9D3F5;transform:rotateY(180deg)}
+.rule .f .ic{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;background:var(--bleuClair);color:var(--bleu);margin-bottom:18px}
+.rule .f .ic svg{width:26px;height:26px}
+.rule .f h3{font-size:20px}
+.rule .f small{margin-top:10px;font-size:12.5px;color:var(--muted);font-family:var(--mono)}
+.rule .b h3{color:#fff;font-size:18px;margin-bottom:10px}
+.rule .b p{font-size:14.5px}
+.seats{display:flex;gap:10px;justify-content:center;margin-bottom:14px}
+.seats i{width:34px;height:34px;border-radius:12px;background:rgba(77,124,255,.2);border:1px solid var(--neon);box-shadow:0 0 14px rgba(77,124,255,.5)}
+
+/* CONTACT */
+.wiz{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);border-radius:32px;overflow:hidden;box-shadow:var(--ombre2);border:1px solid var(--trait);background:#fff}
+@media (max-width:900px){.wiz{grid-template-columns:1fr}.wside ol,.wside .perks{display:none}}
+.wside{background:var(--nuit);color:#C9D3F5;padding:clamp(28px,3.6vw,44px);position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column}
+.wside::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 50% at 0% 0%,rgba(77,124,255,.4),transparent 70%),radial-gradient(60% 40% at 100% 100%,rgba(255,51,85,.25),transparent 70%)}
+.wside h2{color:#fff;font-size:clamp(26px,3vw,34px);margin:18px 0 12px}
+.wside .k{font-family:var(--mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--lavande)}
+.wside ol{list-style:none;margin-top:30px;display:grid;gap:6px}
+.wside li{display:flex;align-items:center;gap:14px;padding:10px 0;font-size:14.5px;color:rgba(201,211,245,.6);transition:color .3s}
+.wside li span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(157,176,242,.3);font-family:var(--mono);font-size:12px;transition:.3s;flex:none}
+.wside li.on{color:#fff}
+.wside li.on span{background:#fff;color:var(--marine);border-color:#fff}
+.wside li.done span{background:var(--neon);border-color:var(--neon);color:#fff}
+.wside .perks{margin-top:auto;padding-top:30px;display:grid;gap:12px;font-size:14px}
+.wside .perks div{display:flex;gap:10px;align-items:center}
+.wside .perks svg{color:var(--neon);width:18px;height:18px}
+.wmain{padding:clamp(26px,3.6vw,48px);display:flex;flex-direction:column;min-height:560px}
+.prog{height:6px;border-radius:6px;background:var(--bg);overflow:hidden;margin-bottom:34px}
+.prog i{display:block;height:100%;width:25%;background:var(--tri);border-radius:6px;transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.wstep{display:none}
+.wstep.on{display:block;animation:sw .5s cubic-bezier(.2,.7,.2,1)}
+.wstep h3{font-size:clamp(22px,2.6vw,28px);margin-bottom:6px}
+.wstep>p{color:var(--muted);font-size:14.5px;margin-bottom:24px}
+.opts{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:12px}
+@media (max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{position:relative;cursor:pointer}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt .o{display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:20px;border:1.5px solid var(--trait);transition:.2s;height:100%}
+.opt .o svg{width:26px;height:26px;color:var(--bleu)}
+.opt .o b{font-weight:600;font-size:15.5px}
+.opt .o small{color:var(--muted);font-size:13px;line-height:1.45}
+.opt:hover .o{border-color:rgba(31,63,191,.35)}
+.opt input:checked+.o{border-color:var(--bleu);background:#F6F8FF;box-shadow:0 0 0 4px rgba(31,63,191,.08)}
+.opt input:focus-visible+.o{outline:2px solid var(--neon);outline-offset:2px}
+.sub{font-size:14px;font-weight:500;margin:26px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{cursor:pointer}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:block;padding:10px 18px;border-radius:999px;border:1.5px solid var(--trait);font-size:14px;transition:.2s}
+.chip input:checked+span{background:var(--marine);border-color:var(--marine);color:#fff}
+.chip input:focus-visible+span{outline:2px solid var(--neon);outline-offset:2px}
+.fl{display:grid;gap:8px;font-size:14px;font-weight:500}
+.fl input,.fl textarea,.fl select{width:100%;border:1.5px solid var(--trait);background:var(--bg);border-radius:16px;padding:15px 16px;font-size:15px;font-weight:400;outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
+.fl textarea{min-height:150px;resize:vertical}
+.fl input:focus,.fl textarea:focus,.fl select:focus{border-color:var(--bleu);background:#fff;box-shadow:0 0 0 4px rgba(31,63,191,.1)}
+.fl .opt2{font-weight:400;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.two{grid-template-columns:1fr}}
+.fields{display:grid;gap:16px}
+.consent{display:flex;gap:12px;align-items:flex-start;font-size:13.5px;color:var(--muted);cursor:pointer;margin-top:6px}
+.consent input{margin-top:3px;width:18px;height:18px;accent-color:var(--bleu);flex:none}
+.consent a{color:var(--bleu);text-decoration:underline}
+.wnav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:auto;padding-top:30px}
+.err{color:var(--rouge);font-size:14px;min-height:22px;margin-top:12px}
+.recap{display:grid;gap:8px;margin-bottom:20px;padding:18px 20px;border-radius:18px;background:var(--bg);font-size:14px}
+.recap div{display:flex;justify-content:space-between;gap:14px}
+.recap span{color:var(--muted)}
+.done{text-align:center;padding:30px 0}
+.done .ic{width:80px;height:80px;border-radius:50%;display:grid;place-items:center;margin:0 auto 22px;background:var(--bleuClair);color:var(--bleu)}
+.done .ic svg{width:36px;height:36px}
+
+/* LEGAL */
+.ltabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:28px}
+.ltabs button{padding:11px 20px;border-radius:999px;border:1.5px solid var(--trait);background:#fff;cursor:pointer;font-size:14.5px;font-weight:500;transition:.2s}
+.ltabs button[aria-selected="true"]{background:var(--marine);border-color:var(--marine);color:#fff}
+.legal{padding:clamp(28px,4.4vw,56px)}
+.legal .lp{display:none}
+.legal .lp.on{display:block;animation:sw .4s}
+.legal h2{font-size:clamp(26px,3vw,34px);margin-bottom:8px}
+.legal .upd8{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-bottom:28px}
+.legal h3{font-size:18px;margin:30px 0 10px}
+.legal p,.legal li{font-size:15px;color:#2C3A63;line-height:1.75}
+.legal ul{padding-left:20px;display:grid;gap:4px}
+.legal .ph-x{background:#FFF4D6;color:#7A5300;border-radius:6px;padding:1px 6px;font-size:14px}
+
+
+/* QUI SOMMES NOUS */
+.about{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,5vw,72px);align-items:center}
+@media (max-width:900px){.about{grid-template-columns:1fr}}
+.about h2{font-size:clamp(28px,3.6vw,42px);margin-bottom:18px}
+.about p{color:var(--muted);font-size:17px;margin-bottom:14px;max-width:52ch}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.facts div{padding:24px;border-radius:22px;background:#fff;border:1px solid var(--trait);box-shadow:var(--ombre);transition:transform .3s}
+.facts div:hover{transform:translateY(-4px)}
+.facts b{display:block;font-size:17px;font-weight:600;margin-bottom:4px}
+.facts span{font-size:14px;color:var(--muted)}
+.vals .tile{cursor:default}
+.founder{display:flex;gap:32px;align-items:center;padding:clamp(28px,4vw,44px);max-width:820px;margin:0 auto}
+@media (max-width:620px){.founder{flex-direction:column;text-align:center}}
+.founder .av{flex:none;width:120px;height:120px;border-radius:50%;display:grid;place-items:center;font-size:38px;font-weight:600;color:#fff;background:radial-gradient(circle at 30% 30%,#1F3FBF,#0B1F4D);box-shadow:0 0 0 6px #fff,0 0 0 7px rgba(31,63,191,.3),0 20px 40px rgba(11,31,77,.25)}
+.founder h3{font-size:26px}
+.founder .role{color:var(--bleu);font-weight:500;margin:4px 0 12px}
+.founder .bio{color:var(--muted)}
+.ph-x{background:#FFF4D6;color:#7A5300;border-radius:6px;padding:1px 6px;font-size:14px}
+.uni{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:860px){.uni{grid-template-columns:1fr}}
+.u{text-align:center;padding:36px 28px;border-radius:26px;background:#fff;border:1px solid var(--trait);box-shadow:var(--ombre);transition:transform .3s,box-shadow .3s}
+.u:hover{transform:translateY(-4px);box-shadow:var(--ombre2)}
+.u svg{width:34px;height:41px;margin-bottom:18px}
+.u h3{font-size:20px;margin-bottom:8px}
+.u p{font-size:14.5px;color:var(--muted)}
+.u.on{background:var(--marine);color:#fff;position:relative;overflow:hidden}
+.u.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--tri)}
+.u.on p{color:#C9D3F5}
+
+/* footer */
+footer{background:var(--nuit);color:#C9D3F5;padding:64px 0 34px;position:relative}
+footer::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--tri)}
+.fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px}
+@media (max-width:860px){.fgrid{grid-template-columns:1fr 1fr}}
+footer .logo{color:#fff}
+footer .logo small{color:var(--lavande)}
+footer h4{color:#fff;font-size:14px;margin-bottom:14px;font-weight:600}
+footer ul{list-style:none;display:grid;gap:8px;font-size:14px}
+footer ul a:hover{color:#fff}
+footer .about{font-size:14px;margin-top:16px;max-width:34ch}
+footer .bottom{margin-top:48px;padding-top:22px;border-top:1px solid rgba(157,176,242,.15);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13px;color:var(--lavande)}
+
+.rv{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="c">
+    <a href="#/" class="logo" aria-label="Arcane Growth, accueil" translate="no">
+      <svg viewBox="0 0 100 120" aria-hidden="true"><path d="M12 116 L50 6 L88 116" fill="none" stroke="#1F3FBF" stroke-width="11"/><circle cx="50" cy="70" r="8" fill="#D7263D"/><path d="M45.5 74 L54.5 74 L57.5 96 L42.5 96 Z" fill="#D7263D"/></svg>
+      <span class="m"><b>ARCANE</b><small>GROWTH</small></span>
+    </a>
+    <div class="menu" id="menu">
+      <a href="#/" data-r="">Accueil</a>
+      <a href="#/formules" data-r="formules">Formules</a>
+      <a href="#/maintenance" data-r="maintenance">Maintenance</a>
+      <a href="#/methode" data-r="methode">Méthode</a>
+      <a href="#/conditions" data-r="conditions">Conditions</a>
+      <a href="#/studio" data-r="studio">Qui sommes nous</a>
+      <a href="#/contact" data-r="contact">Contact</a>
+      <a href="#/contact" class="btn btn-p btn-sm">Échange gratuit (1 h)</a>
+    </div>
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button>
+  </div>
+</nav>
+<a href="#/contact" class="btn btn-p fab" id="fab">Échange gratuit (1 h)</a>
+
+<!-- ACCUEIL -->
+<main class="page" data-route="">
+  <header class="hero">
+    <div class="bgc"></div>
+    <div class="floor" aria-hidden="true"></div>
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div class="txt">
+      
+      <h1>Votre application iOS et Android, <span class="grad">développée sur mesure.</span></h1>
+      <p><span translate="no">Arcane Growth</span> conçoit et développe des applications mobiles pour les entreprises et les particuliers, de l'idée à la publication sur les stores.</p>
+      <div class="cta">
+        <a href="#/contact" class="btn btn-p">Réserver mon échange gratuit (1 h) <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
+        <a href="#/formules" class="btn btn-s">Découvrir les formules</a>
+      </div>
+      <div class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Une heure pour parler de votre projet, sans engagement.</div>
+    </div>
+  </header>
+
+  <section>
+    <div class="c">
+      <div class="sh rv"><h2>Votre projet, étape par étape.</h2><p>Chaque page répond à une question précise. Commencez par celle qui vous concerne.</p></div>
+      <div class="tiles">
+        <a href="#/formules" class="tile rv" style="--h:#EAF0FF"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg></span><h3>Les formules</h3><p>Petite app, semi complexe ou complexe : comparez et estimez votre budget.</p><span class="go">Voir les formules <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span></a>
+        <a href="#/maintenance" class="tile rv" style="--h:#FDECEF"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><h3>La maintenance</h3><p>Ce qui est pris en charge une fois votre application en ligne.</p><span class="go">Voir la maintenance <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span></a>
+        <a href="#/methode" class="tile rv" style="--h:#EAF0FF"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h10M4 12h16M4 18h7"/><circle cx="18" cy="6" r="2"/><circle cx="15" cy="18" r="2"/></svg></span><h3>La méthode</h3><p>Le déroulé d'une mission et votre espace client de suivi.</p><span class="go">Voir la méthode <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span></a>
+        <a href="#/conditions" class="tile rv" style="--h:#FDECEF"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 15l2 2 4-4"/></svg></span><h3>Les conditions</h3><p>Vérifiez en quelques clics que tout est prêt pour démarrer.</p><span class="go">Voir les conditions <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="c">
+      <div class="sh rv"><h2>Entreprises et particuliers.</h2></div>
+      <div class="duo">
+        <div class="aud b2b rv"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg></span><h3>Entreprises.</h3><p>Une application pour vos clients, vos équipes ou votre activité, développée selon votre cahier des charges.</p></div>
+        <div class="aud b2c rv"><span class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6 8-6s7 2 8 6"/></svg></span><h3>Particuliers.</h3><p>Une idée d'application à concrétiser. On la cadre ensemble, puis on la développe jusqu'à sa publication.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="c">
+      <div class="sh rv"><h2>Quatre temps, un seul interlocuteur.</h2></div>
+      <div class="flow">
+        <div class="rv"><h3>On échange.</h3><p>Une heure offerte pour comprendre votre projet.</p></div>
+        <div class="rv"><h3>On s'engage.</h3><p>Un contrat signé fixe la formule et la durée.</p></div>
+        <div class="rv"><h3>On développe.</h3><p>Vous suivez l'avancement depuis votre espace client.</p></div>
+        <div class="rv"><h3>On livre.</h3><p>Votre application est prête pour les stores.</p></div>
+      </div>
+    </div>
+  </section>
+  <div class="band"><div class="c"><div class="cta-box rv"><h2>Parlons de votre application.</h2><p>Réservez un échange gratuit d'une heure pour présenter votre idée et trouver la formule qui lui correspond.</p><div class="row"><a href="#/contact" class="btn btn-w">Réserver mon échange gratuit (1 h) <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a><a href="#/formules" class="btn btn-g">Voir les formules</a></div></div></div></div>
+</main>
+
+<!-- FORMULES -->
+<main class="page" data-route="formules">
+  <header class="ph"><div class="narrow"><h1>Trois formules, un tarif unique.</h1><p>375 € par jour de développement. Chaque formule correspond à un niveau de complexité et à une durée minimale.</p></div></header>
+  <section style="padding-top:0">
+    <div class="c">
+      <div class="plans" id="plans">
+        <button type="button" class="plan rv" data-min="30" data-i="0" aria-pressed="true">
+          <span class="hd"><span class="rad"></span></span>
+          <h3>Petite app.</h3>
+          <span class="ex">Quelques écrans, un usage simple et ciblé.</span>
+          <span class="lvl"><i class="on"></i><i></i><i></i></span>
+          <span class="pr"><small>à partir de</small><b>11 250 €</b><span>30 jours minimum</span></span>
+        </button>
+        <button type="button" class="plan rv" data-min="60" data-i="1" aria-pressed="false">
+          <span class="hd"><span class="rad"></span></span>
+          <h3>App semi complexe.</h3>
+          <span class="ex">Comptes utilisateurs, données en ligne, notifications.</span>
+          <span class="lvl"><i class="on"></i><i class="on"></i><i></i></span>
+          <span class="pr"><small>à partir de</small><b>22 500 €</b><span>60 jours minimum</span></span>
+        </button>
+        <button type="button" class="plan rv" data-min="90" data-i="2" aria-pressed="false">
+          <span class="hd"><span class="rad"></span></span>
+          <h3>App complexe.</h3>
+          <span class="ex">Paiements, temps réel, back office complet.</span>
+          <span class="lvl"><i class="on"></i><i class="on"></i><i class="on"></i></span>
+          <span class="pr"><small>à partir de</small><b>33 750 €</b><span>90 jours minimum</span></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="c">
+      <div class="sh rv"><h2>Quelle formule pour votre projet ?</h2><p>Les fonctionnalités prévues dans chaque formule. Cliquez sur une colonne pour la sélectionner.</p></div>
+      <div class="cmp rv">
+        <table id="cmp">
+          <thead><tr><th scope="col">Fonctionnalités</th><th scope="col" data-i="0">Petite app<small>30 jours min</small></th><th scope="col" data-i="1">Semi complexe<small>60 jours min</small></th><th scope="col" data-i="2">Complexe<small>90 jours min</small></th></tr></thead>
+          <tbody>
+            <tr class="grp"><td colspan="4">Base</td></tr>
+            <tr><td>Application iOS et Android</td><td>Y</td><td>Y</td><td>Y</td></tr>
+            <tr><td>Design des écrans sur mesure</td><td>Y</td><td>Y</td><td>Y</td></tr>
+            <tr><td>Publication sur l'App Store et Google Play</td><td>Y</td><td>Y</td><td>Y</td></tr>
+            <tr><td>Espace client de suivi du projet</td><td>Y</td><td>Y</td><td>Y</td></tr>
+            <tr><td>Étendue de l'application</td><td>Quelques écrans</td><td>Plusieurs parcours</td><td>Application complète</td></tr>
+            <tr class="grp"><td colspan="4">Utilisateurs et données</td></tr>
+            <tr><td>Comptes utilisateurs et connexion</td><td>N</td><td>Y</td><td>Y</td></tr>
+            <tr><td>Base de données et serveur</td><td>N</td><td>Y</td><td>Y</td></tr>
+            <tr><td>Notifications push</td><td>N</td><td>Y</td><td>Y</td></tr>
+            <tr><td>Back office d'administration</td><td>N</td><td>Simple</td><td>Complet</td></tr>
+            <tr class="grp"><td colspan="4">Fonctions avancées</td></tr>
+            <tr><td>Connexion à des services externes</td><td>N</td><td>Y</td><td>Y</td></tr>
+            <tr><td>Paiements intégrés</td><td>N</td><td>N</td><td>Y</td></tr>
+            <tr><td>Temps réel (messagerie, suivi en direct)</td><td>N</td><td>N</td><td>Y</td></tr>
+            <tr><td>Rôles et profils multiples</td><td>N</td><td>N</td><td>Y</td></tr>
+            <tr class="grp"><td colspan="4">Exemples</td></tr>
+            <tr><td>Type de projets</td><td>Vitrine mobile, catalogue, outil simple</td><td>Réservation, espace membre, contenu personnalisé</td><td>Marketplace, réseau social, app avec paiement</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Le périmètre exact de votre application est défini ensemble lors de l'échange gratuit, puis fixé au contrat.</p>
+    </div>
+  </section>
+
+  <section style="padding-top:0" id="estimer">
+    <div class="c">
+      <div class="sh rv"><h2>Estimez votre budget.</h2><p>Choisissez la prestation, la formule et la durée. Le calcul se met à jour en direct.</p></div>
+      <div class="calc rv">
+        <div class="in">
+          <div><div class="lab"><span>Prestation</span></div>
+            <div class="seg" style="--n:2" id="mode"><button type="button" data-v="dev" aria-pressed="true">Création<small>375 € / jour</small></button><button type="button" data-v="maj" aria-pressed="false">Mise à jour<small>250 € / jour</small></button></div></div>
+          <div><div class="lab"><span>Formule</span></div>
+            <div class="seg" id="lvl"><button type="button" data-min="30" aria-pressed="true">Petite<small>30 j min</small></button><button type="button" data-min="60" aria-pressed="false">Semi complexe<small>60 j min</small></button><button type="button" data-min="90" aria-pressed="false">Complexe<small>90 j min</small></button></div></div>
+          <div><div class="lab"><span>Durée de développement</span><output id="dOut">30 jours</output></div>
+            <input type="range" id="days" min="30" max="180" step="5" value="30" aria-label="Durée en jours">
+            <div class="ticks"><span id="tMin">30 j</span><span>180 j</span></div></div>
+          <label class="sw" for="maint"><span><b>Ajouter la maintenance mensuelle</b><small>150 € par mois</small></span><input type="checkbox" id="maint"></label>
+        </div>
+        <div class="out" aria-live="polite">
+          <span class="t" id="oT">Budget de développement</span>
+          <div class="big" id="total">11 250 €</div>
+          <span class="f" id="oF">30 jours × 375 €</span>
+          <div class="split"><div class="bar"><i></i><i></i></div>
+            <dl><div><dt>Acompte au démarrage</dt><dd id="a1">5 625 €</dd></div><div><dt>Solde à la livraison</dt><dd id="a2">5 625 €</dd></div></dl></div>
+          <dl class="mrow"><dt>Maintenance</dt><dd id="a3">Non incluse</dd></dl>
+          <p class="n">Estimation indicative. Le budget définitif est fixé au contrat, après l'échange gratuit.</p>
+          <a href="#/contact" class="btn btn-w" id="calcCta">Réserver mon échange gratuit <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="band"><div class="c"><div class="cta-box rv"><h2>On choisit ensemble.</h2><p>L'échange gratuit d'une heure sert justement à définir le périmètre de votre application et la formule adaptée.</p><div class="row"><a href="#/contact" class="btn btn-w">Réserver mon échange gratuit (1 h) <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a></div></div></div></div>
+</main>
+
+<!-- MAINTENANCE -->
+<main class="page" data-route="maintenance">
+  <header class="ph"><div class="narrow"><h1>Votre application reste entre de bonnes mains.</h1><p>Une fois publiée, votre application doit suivre les évolutions d'iOS et d'Android. Deux façons de l'accompagner.</p></div></header>
+  <section style="padding-top:0">
+    <div class="c mgrid">
+      <div class="card mcard rv">
+        <div class="top"><div><h3>Ce qui est inclus.</h3></div><div class="price"><b>150 €</b><span>par mois</span></div></div>
+        <ul class="incl">
+          <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M8 8l8 8M16 8l-8 8"/><circle cx="12" cy="12" r="9"/></svg></span><div><b>Corrections de bugs</b><span>Les anomalies constatées sont corrigées.</span></div></li>
+          <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg></span><div><b>Compatibilité iOS et Android</b><span>Adaptation aux nouvelles versions des systèmes.</span></div></li>
+          <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><div><b>Mises à jour de sécurité</b><span>Bibliothèques et dépendances tenues à jour.</span></div></li>
+          <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></span><div><b>Surveillance de la stabilité</b><span>Suivi des plantages et des erreurs.</span></div></li>
+          <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></span><div><b>Publication des correctifs</b><span>Mise en ligne des versions corrigées sur les stores.</span></div></li>
+          <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v11H8l-4 3z"/></svg></span><div><b>Assistance</b><span>Un interlocuteur pour vos questions sur l'application.</span></div></li>
+        </ul>
+      </div>
+      <div class="upd rv">
+        
+        <h3>Mises à jour et évolutions.</h3>
+        <p>Pour faire évoluer votre application en dehors de la maintenance mensuelle.</p>
+        <div class="price" style="margin-top:22px"><b>250 €</b><span>par jour</span></div>
+        <table><tr><td>Petite app</td><td>30 j min</td><td>7 500 €</td></tr><tr><td>App semi complexe</td><td>60 j min</td><td>15 000 €</td></tr><tr><td>App complexe</td><td>90 j min</td><td>22 500 €</td></tr></table>
+        <div class="ex"><span>Nouvelles fonctionnalités</span><span>Nouveaux écrans</span><span>Refonte d'un parcours</span></div>
+      </div>
+    </div>
+  </section>
+  <section style="padding-top:0">
+    <div class="c">
+      <div class="sh rv"><h2>Maintenance ou mise à jour ?</h2></div>
+      <div class="card vs rv" style="overflow:hidden">
+        <table>
+          <thead><tr><th>Besoin</th><th>Maintenance mensuelle</th><th>Mise à jour hors maintenance</th></tr></thead>
+          <tbody>
+            <tr><td>Un bug à corriger</td><td><span class="ok"></span>Inclus</td><td>Pas nécessaire</td></tr>
+            <tr><td>Nouvelle version d'iOS ou d'Android</td><td>Inclus</td><td>Pas nécessaire</td></tr>
+            <tr><td>Une nouvelle fonctionnalité</td><td>Non inclus</td><td>250 € / jour</td></tr>
+            <tr><td>Un nouvel écran ou une refonte</td><td>Non inclus</td><td>250 € / jour</td></tr>
+            <tr><td>Tarif</td><td>150 € par mois</td><td>250 € par jour, durée minimale selon la formule</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <div class="band"><div class="c"><div class="cta-box rv"><h2>Parlons de sa maintenance.</h2><p>L'échange gratuit d'une heure vaut aussi pour une application existante à maintenir ou à faire évoluer.</p><div class="row"><a href="#/contact" class="btn btn-w">Réserver mon échange gratuit (1 h) <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a></div></div></div></div>
+</main>
+
+<!-- METHODE -->
+<main class="page" data-route="methode">
+  <header class="ph"><div class="narrow"><h1>Du premier échange à la livraison.</h1><p>Cinq étapes claires, toujours dans le même ordre. Cliquez sur chacune pour voir ce qu'elle implique.</p></div></header>
+  <section style="padding-top:0">
+    <div class="c steps" id="steps">
+      <div class="slist" role="tablist" aria-label="Étapes">
+        <button class="sbtn" role="tab" data-s="0" aria-selected="true"><span class="n">01</span><span><b>Échange gratuit</b><small>1 heure</small></span><span class="pg"></span></button>
+        <button class="sbtn" role="tab" data-s="1" aria-selected="false"><span class="n">02</span><span><b>Contrat signé</b><small>Formule et durée fixées</small></span><span class="pg"></span></button>
+        <button class="sbtn" role="tab" data-s="2" aria-selected="false"><span class="n">03</span><span><b>Acompte de 50 %</b><small>Au démarrage</small></span><span class="pg"></span></button>
+        <button class="sbtn" role="tab" data-s="3" aria-selected="false"><span class="n">04</span><span><b>Développement</b><small>Suivi en espace client</small></span><span class="pg"></span></button>
+        <button class="sbtn" role="tab" data-s="4" aria-selected="false"><span class="n">05</span><span><b>Livraison et solde</b><small>Les 50 % restants</small></span><span class="pg"></span></button>
+      </div>
+      <div class="card sdet" id="sdet" role="tabpanel" aria-live="polite"></div>
+    </div>
+  </section>
+  <section style="padding-top:0">
+    <div class="c track">
+      <div class="rv"><h2>Vous savez toujours où en est votre application.</h2><p>Un accès réservé, ouvert dès le démarrage de la mission, pour suivre chaque étape du projet.</p><a href="#/contact" class="btn btn-p" style="margin-top:28px">Réserver mon échange gratuit (1 h) <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a></div>
+      <div class="ui rv" aria-hidden="true"><div class="bar"><i></i><i></i><i></i><span>Espace client</span></div><div class="body">
+        <div class="row ok"><i></i>Échange gratuit<em>terminé</em></div>
+        <div class="row ok"><i></i>Contrat et acompte<em>terminé</em></div>
+        <div class="row now"><i></i>Développement<em>en cours</em></div>
+        <div class="row"><i></i>Livraison et solde<em>à venir</em></div></div></div>
+    </div>
+  </section>
+</main>
+
+<!-- CONDITIONS -->
+<main class="page" data-route="conditions">
+  <header class="ph"><div class="narrow"><h1>Êtes vous prêt à démarrer ?</h1><p>Cochez ce qui est déjà en place. Vous saurez tout de suite ce qu'il reste à préparer.</p></div></header>
+  <section style="padding-top:0">
+    <div class="c ready">
+      <div class="card chk rv" id="chk">
+        <h3>Votre liste de départ.</h3>
+        <p>Les éléments nécessaires avant le lancement d'une mission.</p>
+        <label class="ck"><input type="checkbox"><span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>Un compte Apple App Store Connect valide</b><span>Pour publier votre application sur l'App Store.</span></span></label>
+        <label class="ck"><input type="checkbox"><span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>Un compte Google Play Console valide</b><span>Pour publier votre application sur Google Play.</span></span></label>
+        <label class="ck"><input type="checkbox"><span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>Une idée à présenter</b><span>Elle sera cadrée lors de l'échange gratuit d'une heure.</span></span></label>
+        <label class="ck"><input type="checkbox"><span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>Un accord sur le cadre</b><span>Contrat signé, acompte de 50 % au démarrage, solde de 50 % à la fin.</span></span></label>
+      </div>
+      <div class="ring rv" id="ring">
+        <div class="wrap">
+          <svg class="r" viewBox="0 0 200 200"><defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#4D7CFF"/><stop offset="1" stop-color="#FF3355"/></linearGradient></defs><circle class="bgc" cx="100" cy="100" r="90"/><circle class="fg" id="ringFg" cx="100" cy="100" r="90"/></svg>
+          <span class="val" id="ringVal">0/4</span>
+        </div>
+        <h3 id="ringT">Commencez la liste.</h3>
+        <p id="ringP">Cochez les éléments déjà en place.</p>
+        <a href="#/contact" class="btn btn-w">Réserver mon échange gratuit (1 h)</a>
+      </div>
+    </div>
+  </section>
+  <section style="padding-top:0">
+    <div class="c">
+      <div class="card pay rv">
+        <div class="top"><div><h3>Deux règlements, deux factures.</h3></div>
+          <div class="seg" id="payLvl"><button type="button" data-min="30" aria-pressed="true">Petite<small>11 250 €</small></button><button type="button" data-min="60" aria-pressed="false">Semi complexe<small>22 500 €</small></button><button type="button" data-min="90" aria-pressed="false">Complexe<small>33 750 €</small></button></div></div>
+        <div class="timeline" id="tl"><div class="line"><div><span>Acompte 50 %</span><b id="p1">5 625 €</b></div><div><span>Solde 50 %</span><b id="p2">5 625 €</b></div></div>
+          <div class="lbl"><span>Au démarrage de la mission, sur facture</span><span>À la fin de la mission, sur facture</span></div></div>
+      </div>
+    </div>
+  </section>
+  <section style="padding-top:0">
+    <div class="c">
+      <div class="sh rv"><h2>Le cadre de chaque mission.</h2><p>Survolez ou touchez une carte pour la retourner.</p></div>
+      <div class="rules">
+        <div class="rule rv" tabindex="0"><div class="in"><div class="f"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 15l2 2 4-4"/></svg></span><h3>Un contrat signé</h3><small>retourner</small></div><div class="b"><h3>Rien ne démarre sans contrat.</h3><p>La formule, la durée et le budget sont fixés par écrit avant le début de la mission.</p></div></div></div>
+        <div class="rule rv" tabindex="0"><div class="in"><div class="f"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg></span><h3>Une facture à chaque paiement</h3><small>retourner</small></div><div class="b"><h3>Tout est tracé.</h3><p>L'acompte comme le solde font chacun l'objet d'une facture.</p></div></div></div>
+        <div class="rule rv" tabindex="0"><div class="in"><div class="f"><span class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.4.2 4 1.9 4.5 4.8"/></svg></span><h3>Une disponibilité réelle</h3><small>retourner</small></div><div class="b"><div class="seats"><i></i><i></i></div><h3>Deux clients par période.</h3><p>Le nombre de missions en parallèle est limité pour garder du temps pour chaque projet.</p></div></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- QUI SOMMES NOUS -->
+<main class="page" data-route="studio">
+  <header class="ph"><div class="narrow"><h1>Qui sommes nous.</h1><p><span translate="no">Arcane Growth</span> conçoit et développe des applications mobiles iOS et Android pour les entreprises et les particuliers.</p></div></header>
+  <section style="padding-top:0">
+    <div class="c about">
+      <div class="rv"><h2>Un studio de développement à taille humaine.</h2><p>Nous accompagnons chaque client de l'idée à la publication de son application sur les stores. Un seul interlocuteur, un cadre écrit dès le départ, et un suivi à chaque étape du projet.</p><p>Pour garder le temps qu'exige chaque application, nous travaillons avec deux clients maximum sur une même période.</p></div>
+      <div class="facts rv">
+        <div><b>iOS et Android</b><span>Une application, deux plateformes.</span></div>
+        <div><b>B2B et B2C</b><span>Entreprises et particuliers.</span></div>
+        <div><b>De l'idée aux stores</b><span>Cadrage, développement, livraison.</span></div>
+        <div><b>Après la mise en ligne</b><span>Maintenance et évolutions.</span></div>
+      </div>
+    </div>
+  </section>
+  <section style="padding-top:0">
+    <div class="c">
+      <div class="sh rv"><h2>Ce qui nous guide.</h2></div>
+      <div class="tiles vals">
+        <div class="tile rv"><span class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><h3>La disponibilité</h3><p>Peu de projets en même temps, pour donner à chacun l'attention qu'il mérite.</p></div>
+        <div class="tile rv"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 15l2 2 4-4"/></svg></span><h3>La clarté</h3><p>Un contrat signé, des tarifs lisibles, une facture à chaque paiement.</p></div>
+        <div class="tile rv"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2.5"/><path d="M7 14l3-3 3 2 4-5M8 21h8"/></svg></span><h3>La transparence</h3><p>Un espace client pour suivre l'avancement de votre application à tout moment.</p></div>
+        <div class="tile rv"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><h3>La durée</h3><p>Une application suivie après sa publication, grâce à la maintenance.</p></div>
+      </div>
+    </div>
+  </section>
+  <section style="padding-top:0">
+    <div class="c">
+      <div class="sh rv"><h2>Le fondateur.</h2></div>
+      <div class="founder card rv">
+        <div class="av" translate="no">EM</div>
+        <div><h3 translate="no">Elie Monceau</h3><p class="role">Fondateur</p><p class="bio"><span class="ph-x">[présentation du fondateur à compléter]</span></p></div>
+      </div>
+    </div>
+  </section>
+  <section style="padding-top:0">
+    <div class="c">
+      <div class="sh rv"><h2>L'univers Arcane.</h2><p><span translate="no">Arcane Growth</span> fait partie de l'univers Arcane, aux côtés de deux autres structures.</p></div>
+      <div class="uni">
+        <div class="u rv"><svg viewBox="0 0 100 120" aria-hidden="true"><path d="M12 116 L50 6 L88 116" fill="none" stroke="#0B1F4D" stroke-width="11"/><circle cx="50" cy="70" r="8" fill="#D7263D"/><path d="M45.5 74 L54.5 74 L57.5 96 L42.5 96 Z" fill="#D7263D"/></svg><h3 translate="no">Arcane Conseil</h3><p>Conseil en marketing et en image.</p></div>
+        <div class="u rv"><svg viewBox="0 0 100 120" aria-hidden="true"><path d="M12 116 L50 6 L88 116" fill="none" stroke="#4D7CFF" stroke-width="11"/><circle cx="50" cy="70" r="8" fill="#FF3355"/><path d="M45.5 74 L54.5 74 L57.5 96 L42.5 96 Z" fill="#FF3355"/></svg><h3 translate="no">Arcane Labo</h3><p>Studio qui crée et lance ses propres applications et logiciels SaaS.</p></div>
+        <div class="u on rv"><svg viewBox="0 0 100 120" aria-hidden="true"><path d="M12 116 L50 6 L88 116" fill="none" stroke="#fff" stroke-width="11"/><circle cx="50" cy="70" r="8" fill="#FF3355"/><path d="M45.5 74 L54.5 74 L57.5 96 L42.5 96 Z" fill="#FF3355"/></svg><h3 translate="no">Arcane Growth</h3><p>Développement d'applications mobiles pour les clients.</p></div>
+      </div>
+    </div>
+  </section>
+  <div class="band"><div class="c"><div class="cta-box rv"><h2>Faisons connaissance.</h2><p>Le plus simple pour nous découvrir reste d'en parler : réservez un échange gratuit d'une heure autour de votre projet.</p><div class="row"><a href="#/contact" class="btn btn-w">Réserver mon échange gratuit (1 h) <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a></div></div></div></div>
+</main>
+
+<!-- CONTACT -->
+<main class="page" data-route="contact">
+  <header class="ph"><div class="narrow"><h1>Réservez votre heure d'échange.</h1><p>Quatre questions rapides pour préparer notre premier échange. Gratuit et sans engagement.</p></div></header>
+  <section style="padding-top:0">
+    <div class="c">
+      <div class="wiz rv">
+        <aside class="wside">
+          
+          <h2>Votre projet en quatre étapes.</h2>
+          <ol id="wsteps"><li class="on"><span>1</span>Votre profil</li><li><span>2</span>Votre besoin</li><li><span>3</span>Votre projet</li><li><span>4</span>Vos coordonnées</li></ol>
+          <div class="perks">
+            <div><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Une heure d'échange</div>
+            <div><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Gratuit et sans engagement</div>
+            <div><svg class="i" viewBox="0 0 24 24"><path d="M4 6h10M4 12h16M4 18h7"/></svg>Projet cadré avec vous</div>
+          </div>
+        </aside>
+        <form class="wmain" id="wiz" novalidate>
+          <div class="prog"><i id="wprog"></i></div>
+          <div class="wstep on" data-s="0">
+            <h3>Vous êtes…</h3><p>Pour adapter l'échange à votre situation.</p>
+            <div class="opts">
+              <label class="opt"><input type="radio" name="profil" value="Entreprise"><span class="o"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg><b>Une entreprise</b><small>Société, commerce, association, indépendant.</small></span></label>
+              <label class="opt"><input type="radio" name="profil" value="Particulier"><span class="o"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6 8-6s7 2 8 6"/></svg><b>Un particulier</b><small>Une idée d'application personnelle.</small></span></label>
+            </div>
+          </div>
+          <div class="wstep" data-s="1">
+            <h3>De quoi avez vous besoin ?</h3><p>Choisissez ce qui correspond le mieux.</p>
+            <div class="opts" style="--n:3">
+              <label class="opt"><input type="radio" name="besoin" value="Nouvelle application"><span class="o"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 8v6M9 11h6"/></svg><b>Nouvelle app</b><small>Créer une application.</small></span></label>
+              <label class="opt"><input type="radio" name="besoin" value="Mise à jour"><span class="o"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.4 5.7"/><path d="M20 5v6h-6"/></svg><b>Mise à jour</b><small>Faire évoluer une app.</small></span></label>
+              <label class="opt"><input type="radio" name="besoin" value="Maintenance"><span class="o"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/></svg><b>Maintenance</b><small>Entretenir une app.</small></span></label>
+            </div>
+            <div class="sub">Formule envisagée</div>
+            <div class="chips"><label class="chip"><input type="radio" name="formule" value="Petite app"><span>Petite app</span></label><label class="chip"><input type="radio" name="formule" value="App semi complexe"><span>Semi complexe</span></label><label class="chip"><input type="radio" name="formule" value="App complexe"><span>Complexe</span></label><label class="chip"><input type="radio" name="formule" value="À définir" checked><span>À définir ensemble</span></label></div>
+          </div>
+          <div class="wstep" data-s="2">
+            <h3>Parlez nous de votre projet.</h3><p>Quelques lignes suffisent, on creusera ensemble pendant l'échange.</p>
+            <div class="fields">
+              <label class="fl">Votre idée<textarea name="projet" placeholder="À quoi servira votre application, pour qui ?"></textarea></label>
+              <div><div class="sub" style="margin-top:0">Plateformes</div><div class="chips"><label class="chip"><input type="checkbox" name="plat" value="iOS" checked><span>iOS</span></label><label class="chip"><input type="checkbox" name="plat" value="Android" checked><span>Android</span></label></div></div>
+              <div><div class="sub" style="margin-top:6px">Échéance souhaitée</div><div class="chips"><label class="chip"><input type="radio" name="delai" value="Dès que possible"><span>Dès que possible</span></label><label class="chip"><input type="radio" name="delai" value="Dans les 3 mois"><span>Dans les 3 mois</span></label><label class="chip"><input type="radio" name="delai" value="Plus tard"><span>Plus tard</span></label><label class="chip"><input type="radio" name="delai" value="Pas encore définie" checked><span>Pas encore définie</span></label></div></div>
+            </div>
+          </div>
+          <div class="wstep" data-s="3">
+            <h3>Vos coordonnées.</h3><p>Pour vous recontacter et fixer le créneau de l'échange.</p>
+            <div class="fields">
+              <div class="two"><label class="fl">Nom et prénom<input name="nom" autocomplete="name"></label><label class="fl">Entreprise <span class="opt2">(facultatif)</span><input name="societe" autocomplete="organization"></label></div>
+              <div class="two"><label class="fl">Email<input name="email" type="email" autocomplete="email"></label><label class="fl">Téléphone <span class="opt2">(facultatif)</span><input name="tel" type="tel" autocomplete="tel"></label></div>
+              <div><div class="sub" style="margin-top:0">Créneau préféré pour l'échange</div><div class="chips"><label class="chip"><input type="radio" name="creneau" value="Matin" checked><span>Matin</span></label><label class="chip"><input type="radio" name="creneau" value="Après midi"><span>Après midi</span></label><label class="chip"><input type="radio" name="creneau" value="Soir"><span>Soir</span></label></div></div>
+              <label class="consent"><input type="checkbox" name="rgpd">J'accepte que mes informations soient utilisées pour être recontacté au sujet de ma demande. <a href="#/legal/confidentialite">Politique de confidentialité</a></label>
+            </div>
+          </div>
+          <div class="wstep" data-s="4">
+            <div class="done"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h3>Merci, votre demande est prête.</h3><p class="muted" id="doneMsg" style="max-width:40ch;margin:10px auto 0">Votre messagerie s'ouvre pour l'envoyer.</p></div>
+          </div>
+          <p class="err" id="werr" role="alert"></p>
+          <div class="wnav" id="wnav"><button type="button" class="btn btn-s" id="wprev" style="visibility:hidden">Retour</button><button type="button" class="btn btn-p" id="wnext">Continuer <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></button></div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- LEGAL -->
+<main class="page" data-route="legal">
+  <header class="ph"><div class="narrow"><h1>Mentions et conditions.</h1></div></header>
+  <section style="padding-top:0">
+    <div class="narrow">
+      <div class="ltabs" role="tablist"><button role="tab" data-l="mentions" aria-selected="true">Mentions légales</button><button role="tab" data-l="cgv" aria-selected="false">Conditions générales de vente</button><button role="tab" data-l="confidentialite" aria-selected="false">Confidentialité</button></div>
+      <div class="card legal">
+        <div class="lp on" data-l="mentions">
+          <h2>Mentions légales.</h2><p class="upd8">Dernière mise à jour : <span class="ph-x">[à compléter]</span></p>
+          <h3>Éditeur du site</h3>
+          <p><span translate="no">Arcane Growth</span>, <span class="ph-x">[forme juridique à compléter]</span><br>Siège : <span class="ph-x">[adresse à compléter]</span><br>SIRET : <span class="ph-x">[à compléter]</span><br>Numéro de TVA intracommunautaire : <span class="ph-x">[à compléter]</span><br>Email : <span class="ph-x">[à compléter]</span><br>Directeur de la publication : <span class="ph-x">[à compléter]</span></p>
+          <h3>Hébergement</h3>
+          <p>Hébergeur : <span class="ph-x">[nom, adresse et téléphone de l'hébergeur à compléter]</span></p>
+          <h3>Propriété intellectuelle</h3>
+          <p>L'ensemble des contenus de ce site (textes, logo, visuels, éléments graphiques) est la propriété de <span translate="no">Arcane Growth</span>, sauf mention contraire. Toute reproduction sans autorisation préalable est interdite.</p>
+          <h3>Responsabilité</h3>
+          <p>Les informations présentées sur ce site, notamment les tarifs et les estimations, sont fournies à titre indicatif. Seul le contrat signé entre les parties fait foi.</p>
+        </div>
+        <div class="lp" data-l="cgv">
+          <h2>Conditions générales de vente.</h2><p class="upd8">Dernière mise à jour : <span class="ph-x">[à compléter]</span></p>
+          <h3>1. Objet</h3>
+          <p>Les présentes conditions encadrent les prestations de conception, de développement, de maintenance et de mise à jour d'applications mobiles iOS et Android proposées par <span translate="no">Arcane Growth</span> à des clients professionnels et particuliers.</p>
+          <h3>2. Échange préalable</h3>
+          <p>Toute mission est précédée d'un échange gratuit d'une heure destiné à définir le projet. Cet échange n'engage aucune des parties.</p>
+          <h3>3. Formules et tarifs</h3>
+          <ul><li>Développement : 375 € par jour.</li><li>Petite app : 30 jours minimum. App semi complexe : 60 jours minimum. App complexe : 90 jours minimum.</li><li>Maintenance mensuelle : 150 € par mois.</li><li>Mises à jour hors maintenance : 250 € par jour, avec les mêmes durées minimales selon la formule.</li></ul>
+          <p>Les prix s'entendent <span class="ph-x">[HT ou TTC à préciser]</span>.</p>
+          <h3>4. Contrat</h3>
+          <p>Chaque mission fait l'objet d'un contrat signé par les deux parties, qui précise la formule, le périmètre, la durée et le montant. Aucune mission ne démarre sans contrat signé.</p>
+          <h3>5. Conditions préalables</h3>
+          <p>Le client doit disposer d'un compte Apple App Store Connect et d'un compte Google Play Console valides, nécessaires à la publication de l'application.</p>
+          <h3>6. Paiement</h3>
+          <p>Un acompte de 50 % du montant est réglé au démarrage de la mission. Le solde de 50 % est réglé à la fin de la mission. Chaque règlement fait l'objet d'une facture. Modalités et délais de paiement : <span class="ph-x">[à compléter]</span>.</p>
+          <h3>7. Disponibilité</h3>
+          <p><span translate="no">Arcane Growth</span> accompagne au maximum deux clients sur une même période.</p>
+          <h3>8. Droit de rétractation</h3>
+          <p>Pour les clients particuliers : <span class="ph-x">[clause relative au droit de rétractation à compléter]</span>.</p>
+          <h3>9. Médiation et droit applicable</h3>
+          <p>Médiateur de la consommation : <span class="ph-x">[à compléter]</span>. Les présentes conditions sont soumises au droit français.</p>
+        </div>
+        <div class="lp" data-l="confidentialite">
+          <h2>Politique de confidentialité.</h2><p class="upd8">Dernière mise à jour : <span class="ph-x">[à compléter]</span></p>
+          <h3>Responsable du traitement</h3>
+          <p><span translate="no">Arcane Growth</span>, joignable à l'adresse <span class="ph-x">[email à compléter]</span>.</p>
+          <h3>Données collectées</h3>
+          <p>Via le formulaire de demande d'échange : profil, besoin, description du projet, nom, entreprise, email, téléphone et créneau souhaité.</p>
+          <h3>Finalité</h3>
+          <p>Ces données servent uniquement à répondre à votre demande et à organiser l'échange gratuit. Elles ne sont ni vendues ni cédées.</p>
+          <h3>Durée de conservation</h3>
+          <p><span class="ph-x">[durée à compléter]</span></p>
+          <h3>Vos droits</h3>
+          <p>Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, d'effacement, d'opposition et de limitation sur vos données. Pour l'exercer, écrivez à <span class="ph-x">[email à compléter]</span>. Vous pouvez également adresser une réclamation à la CNIL.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="c">
+    <div class="fgrid">
+      <div><a href="#/" class="logo" translate="no"><svg viewBox="0 0 100 120" aria-hidden="true" style="width:24px;height:29px"><path d="M12 116 L50 6 L88 116" fill="none" stroke="#4D7CFF" stroke-width="11"/><circle cx="50" cy="70" r="8" fill="#FF3355"/><path d="M45.5 74 L54.5 74 L57.5 96 L42.5 96 Z" fill="#FF3355"/></svg><span class="m"><b>ARCANE</b><small>GROWTH</small></span></a><p class="about">Conception et développement d'applications mobiles iOS et Android, pour les entreprises et les particuliers.</p></div>
+      <div><h4>Le studio</h4><ul><li><a href="#/formules">Formules</a></li><li><a href="#/maintenance">Maintenance</a></li><li><a href="#/methode">Méthode</a></li><li><a href="#/conditions">Conditions</a></li><li><a href="#/studio">Qui sommes nous</a></li></ul></div>
+      <div><h4>Contact</h4><ul><li><a href="#/contact">Échange gratuit (1 h)</a></li><li><a href="#/formules#estimer" data-est>Estimer mon budget</a></li></ul></div>
+      <div><h4>Légal</h4><ul><li><a href="#/legal/mentions">Mentions légales</a></li><li><a href="#/legal/cgv">Conditions générales de vente</a></li><li><a href="#/legal/confidentialite">Confidentialité</a></li></ul></div>
+    </div>
+    <div class="bottom"><span>© <span id="yr">2026</span> <span translate="no">Arcane Growth</span></span><span>Applications iOS et Android</span></div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* Adresse de réception des demandes, à renseigner */
+const CONTACT_EMAIL = "";
+
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const eur = n => Math.round(n).toLocaleString('fr-FR').replace(/[  ]/g, ' ') + ' €';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+$('#yr').textContent = new Date().getFullYear();
+
+/* Comparatif : icônes */
+const OK = '<span class="ok" aria-label="Inclus"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
+const NO = '<span class="no" aria-label="Non inclus"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></span>';
+$$('#cmp td').forEach(td => { if (td.textContent === 'Y') td.innerHTML = OK; else if (td.textContent === 'N') td.innerHTML = NO; });
+$$('.vs .ok').forEach(e => e.remove());
+
+/* Apparitions */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.12});
+function observe(scope){ $$('.rv:not(.in)', scope).forEach((el, i) => { el.style.transitionDelay = (i % 4) * 80 + 'ms'; io.observe(el); }); }
+
+/* Navigation entre pages */
+const nav = $('#nav'), menu = $('#menu'), burger = $('#burger'), fab = $('#fab');
+burger.onclick = () => { const o = menu.classList.toggle('open'); burger.setAttribute('aria-expanded', o); };
+let current = null;
+function route(){
+  const h = location.hash.replace(/^#\/?/, '');
+  if (h && !h.startsWith('/') && !h.includes('/') && $('#' + CSS.escape(h)) && !$('.page[data-route="' + h + '"]')) return;
+  let [r, sub] = h.split('/');
+  let anchor = null;
+  if (r && r.includes('#')) { [r, anchor] = r.split('#'); }
+  if (!$('.page[data-route="' + (r || '') + '"]')) r = '';
+  $$('.page').forEach(p => p.classList.toggle('on', p.dataset.route === (r || '')));
+  $$('.menu a[data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === (r || '')));
+  menu.classList.remove('open'); burger.setAttribute('aria-expanded', false);
+  fab.classList.toggle('hide', r === 'contact' || (r === '' && scrollY < innerHeight * .8));
+  document.title = ({'':'Arcane Growth', formules:'Formules', maintenance:'Maintenance', methode:'Méthode', conditions:'Conditions', studio:'Qui sommes nous', contact:'Échange gratuit', legal:'Informations légales'}[r || ''] || 'Arcane Growth') + (r ? ' | Arcane Growth' : '');
+  if (r === 'legal') showLegal(sub || 'mentions');
+  if (anchor) setTimeout(() => $('#' + anchor)?.scrollIntoView({behavior: RM ? 'auto' : 'smooth'}), 60);
+  else if (current !== null) scrollTo(0, 0);
+  current = r || '';
+  observe($('.page.on'));
+  GL.active(current === '');
+  if (current === 'methode') stepsStart(); else stepsStop();
+}
+addEventListener('hashchange', route);
+addEventListener('scroll', () => { nav.classList.toggle('sol', scrollY > 20); fab.classList.toggle('hide', current === 'contact' || (current === '' && scrollY < innerHeight * .8)); }, {passive:true});
+
+/* Halo des tuiles */
+$$('.tile').forEach(el => el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); el.style.setProperty('--mx', (e.clientX - r.left) / r.width * 100 + '%'); el.style.setProperty('--my', (e.clientY - r.top) / r.height * 100 + '%'); }));
+
+/* Formules + comparatif + estimation */
+const S = {v:'dev', min:30, d:30, m:false};
+const days = $('#days'), totalEl = $('#total');
+const MINS = [30, 60, 90];
+function setLevel(min){
+  S.min = min; S.d = min;
+  const i = MINS.indexOf(min);
+  $$('#plans .plan').forEach(p => p.setAttribute('aria-pressed', +p.dataset.min === min));
+  $$('#lvl button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.min === min));
+  $$('#cmp tr').forEach(tr => [...tr.children].forEach((c, k) => c.classList.toggle('col-on', k === i + 1 && !tr.classList.contains('grp'))));
+  sync();
+}
+$$('#plans .plan').forEach(p => p.onclick = () => { setLevel(+p.dataset.min); $('#estimer').scrollIntoView({behavior: RM ? 'auto' : 'smooth', block:'start'}); });
+$$('#cmp thead th[data-i]').forEach(th => th.onclick = () => setLevel(MINS[+th.dataset.i]));
+$$('#lvl button').forEach(b => b.onclick = () => setLevel(+b.dataset.min));
+$$('#mode button').forEach(b => b.onclick = () => { S.v = b.dataset.v; $$('#mode button').forEach(x => x.setAttribute('aria-pressed', x === b)); sync(); });
+days.oninput = () => { S.d = +days.value; sync(); };
+$('#maint').onchange = e => { S.m = e.target.checked; sync(); };
+let shown = 11250, anim;
+function count(to){
+  cancelAnimationFrame(anim);
+  if (RM) { totalEl.textContent = eur(to); shown = to; return; }
+  const from = shown, t0 = performance.now();
+  const f = t => { const k = Math.min(1, (t - t0) / 500), e = 1 - Math.pow(1 - k, 4); shown = from + (to - from) * e; totalEl.textContent = eur(shown); if (k < 1) anim = requestAnimationFrame(f); };
+  anim = requestAnimationFrame(f);
+}
+function sync(){
+  const rate = S.v === 'dev' ? 375 : 250, total = S.d * rate;
+  days.min = S.min; days.value = S.d;
+  days.style.setProperty('--fill', ((S.d - S.min) / (180 - S.min) * 100) + '%');
+  $('#tMin').textContent = S.min + ' j';
+  $('#dOut').textContent = S.d + ' jours';
+  $('#oT').textContent = S.v === 'dev' ? 'Budget de développement' : 'Budget de mise à jour';
+  $('#oF').textContent = `${S.d} jours × ${rate} €`;
+  $('#a1').textContent = eur(total / 2); $('#a2').textContent = eur(total / 2);
+  $('#a3').textContent = S.m ? '150 € par mois' : 'Non incluse';
+  count(total);
+}
+setLevel(30);
+$('#calcCta').addEventListener('click', () => {
+  const f = S.v === 'maj' ? null : ['Petite app', 'App semi complexe', 'App complexe'][MINS.indexOf(S.min)];
+  if (f) { const r = $(`#wiz input[name="formule"][value="${f}"]`); if (r) r.checked = true; }
+  const b = $(`#wiz input[name="besoin"][value="${S.v === 'maj' ? 'Mise à jour' : 'Nouvelle application'}"]`); if (b) b.checked = true;
+});
+
+/* Méthode : étapes interactives */
+const STEPS = [
+  {t:'Échange gratuit d\'une heure.', d:'Une heure pour comprendre votre projet : à quoi servira l\'application, pour qui, avec quelles fonctionnalités. On identifie ensemble la formule adaptée.', g:'Une orientation claire sur la formule et la durée.', i:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'},
+  {t:'Contrat signé.', d:'La formule, le périmètre, la durée et le montant sont fixés par écrit. La mission ne démarre qu\'une fois le contrat signé par les deux parties.', g:'Un cadre écrit, sans surprise.', i:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 15l2 2 4-4"/>'},
+  {t:'Acompte de 50 %.', d:'La moitié du montant est réglée au démarrage de la mission. Une facture vous est remise.', g:'La facture de l\'acompte.', i:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/>'},
+  {t:'Développement.', d:'Votre application iOS et Android est développée selon le périmètre défini. Vous suivez l\'avancement depuis votre espace client, à tout moment.', g:'Un accès à votre espace client de suivi.', i:'<path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>'},
+  {t:'Livraison et solde.', d:'L\'application est livrée et prête pour la publication sur l\'App Store et Google Play, depuis vos comptes. Le solde de 50 % est réglé à la fin de la mission, sur facture.', g:'Votre application et la facture du solde.', i:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>'},
+];
+const sdet = $('#sdet'), stepsEl = $('#steps');
+let si = 0, stimer = null;
+function showStep(i){
+  si = i;
+  $$('.sbtn').forEach((b, k) => { b.setAttribute('aria-selected', k === i); const pg = $('.pg', b); pg.style.animation = 'none'; pg.offsetWidth; pg.style.animation = ''; });
+  const s = STEPS[i];
+  sdet.classList.remove('swap'); void sdet.offsetWidth; sdet.classList.add('swap');
+  sdet.innerHTML = `<span class="big">0${i + 1}</span><span class="ic"><svg class="i" viewBox="0 0 24 24">${s.i}</svg></span><h3>${s.t}</h3><p>${s.d}</p><div class="get"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b>VOUS RECEVEZ</b>${s.g}</div></div>`;
+}
+function stepsStart(){ stepsStop(); if (RM) return; stimer = setInterval(() => { if (!stepsEl.classList.contains('paused')) showStep((si + 1) % 5); }, 7000); }
+function stepsStop(){ clearInterval(stimer); }
+$$('.sbtn').forEach(b => b.onclick = () => { showStep(+b.dataset.s); stepsStart(); });
+stepsEl.addEventListener('pointerenter', () => stepsEl.classList.add('paused'));
+stepsEl.addEventListener('pointerleave', () => stepsEl.classList.remove('paused'));
+showStep(0);
+
+/* Conditions : liste de départ */
+const ringFg = $('#ringFg'), C = 2 * Math.PI * 90;
+function ringUpd(){
+  const boxes = $$('#chk input'), n = boxes.filter(b => b.checked).length;
+  ringFg.style.strokeDashoffset = C * (1 - n / 4); ringFg.style.opacity = n ? 1 : 0;
+  $('#ringVal').textContent = n + '/4';
+  $('#ring').classList.toggle('full', n === 4);
+  const T = ['Commencez la liste.', 'Bon début.', 'À mi chemin.', 'Presque prêt.', 'Tout est prêt.'];
+  const P = ['Cochez les éléments déjà en place.', 'Encore quelques éléments à préparer.', 'La moitié est en place.', 'Plus qu\'un élément à préparer.', 'Réservons votre échange gratuit pour lancer le projet.'];
+  $('#ringT').textContent = T[n]; $('#ringP').textContent = P[n];
+}
+$$('#chk input').forEach(b => b.onchange = ringUpd); ringUpd();
+$$('#payLvl button').forEach(b => b.onclick = () => {
+  $$('#payLvl button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const t = +b.dataset.min * 375;
+  $('#p1').textContent = eur(t / 2); $('#p2').textContent = eur(t / 2);
+  $$('#tl .line div').forEach(d => { d.style.animation = 'none'; d.offsetWidth; d.style.animation = ''; });
+});
+$$('.rule').forEach(r => { r.addEventListener('click', () => r.classList.toggle('flip')); r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); r.classList.toggle('flip'); } }); });
+
+/* Contact : formulaire en étapes */
+const wiz = $('#wiz'); let ws = 0;
+const wsteps = $$('.wstep', wiz), wli = $$('#wsteps li'), werr = $('#werr');
+function wshow(i){
+  ws = i;
+  wsteps.forEach((s, k) => s.classList.toggle('on', k === i));
+  wli.forEach((l, k) => { l.classList.toggle('on', k === i); l.classList.toggle('done', k < i); });
+  $('#wprog').style.width = Math.min(100, (i + 1) * 25) + '%';
+  $('#wprev').style.visibility = i > 0 && i < 4 ? 'visible' : 'hidden';
+  $('#wnav').style.display = i === 4 ? 'none' : 'flex';
+  $('#wnext').firstChild.textContent = i === 3 ? 'Envoyer ma demande ' : 'Continuer ';
+  werr.textContent = '';
+}
+function wcheck(){
+  const f = wiz;
+  if (ws === 0 && !f.profil.value) return 'Choisissez votre profil.';
+  if (ws === 1 && !f.besoin.value) return 'Choisissez votre besoin.';
+  if (ws === 2 && f.projet.value.trim().length < 10) return 'Décrivez votre projet en quelques mots.';
+  if (ws === 3) {
+    if (!f.nom.value.trim()) return 'Indiquez votre nom.';
+    if (!f.email.value || !f.email.checkValidity()) return 'Indiquez un email valide.';
+    if (!f.rgpd.checked) return 'Merci d\'accepter l\'utilisation de vos informations.';
+  }
+  return '';
+}
+$$('input[type=radio]', wiz).forEach(r => r.addEventListener('change', () => { if ((ws === 0 && r.name === 'profil') || (ws === 1 && r.name === 'besoin')) setTimeout(() => { if (!wcheck()) wshow(ws + 1); }, 260); }));
+$('#wprev').onclick = () => wshow(ws - 1);
+$('#wnext').onclick = () => {
+  const e = wcheck(); if (e) { werr.textContent = e; return; }
+  if (ws < 3) return wshow(ws + 1);
+  const f = wiz, plat = $$('input[name=plat]:checked', f).map(x => x.value).join(' et ') || 'Non précisé';
+  const body = `Profil : ${f.profil.value}\nBesoin : ${f.besoin.value}\nFormule : ${f.formule.value}\nPlateformes : ${plat}\nÉchéance : ${f.delai.value}\n\nProjet :\n${f.projet.value}\n\nNom : ${f.nom.value}\nEntreprise : ${f.societe.value || ''}\nEmail : ${f.email.value}\nTéléphone : ${f.tel.value || ''}\nCréneau préféré : ${f.creneau.value}`;
+  if (!CONTACT_EMAIL) { werr.textContent = 'Adresse de réception à configurer avant la mise en ligne.'; return; }
+  location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Échange gratuit, ' + f.nom.value)}&body=${encodeURIComponent(body)}`;
+  wshow(4);
+};
+wshow(0);
+
+/* Légal */
+function showLegal(k){
+  if (!$('.lp[data-l="' + k + '"]')) k = 'mentions';
+  $$('.ltabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.l === k));
+  $$('.lp').forEach(p => p.classList.toggle('on', p.dataset.l === k));
+}
+$$('.ltabs button').forEach(b => b.onclick = () => { history.replaceState(null, '', '#/legal/' + b.dataset.l); showLegal(b.dataset.l); });
+
+/* Scène 3D de l'accueil */
+const GL = (function(){
+  const cv = $('#gl');
+  let on = true, running = false, frame = () => {};
+  let size = () => {};
+  const api = { active(v){ on = v; if (v) { requestAnimationFrame(() => { size(); if (!running) { running = true; requestAnimationFrame(frame); } }); } } };
+  if (!window.THREE) { cv.remove(); return api; }
+  let R;
+  try { R = new THREE.WebGLRenderer({canvas:cv, antialias:true, alpha:true}); } catch(e) { cv.remove(); return api; }
+  R.setPixelRatio(Math.min(devicePixelRatio, 2));
+  R.outputEncoding = THREE.sRGBEncoding;
+  R.toneMapping = THREE.NoToneMapping;
+  R.setClearColor(0x000000, 0);
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(34, 1, .1, 100);
+
+  const pm = new THREE.PMREMGenerator(R), env = new THREE.Scene();
+  env.add(new THREE.Mesh(new THREE.BoxGeometry(30, 30, 30), new THREE.MeshBasicMaterial({color:0x2a3a6e, side:THREE.BackSide})));
+  const panel = (c, i, w, h, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i), side:THREE.DoubleSide})); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
+  panel(0xffffff, 2.4, 10, 3, 0, 11, 3);
+  panel(0x4D7CFF, .9, 6, 14, -11, 1, 4);
+  panel(0xFF3355, .6, 5, 12, 11, -1, 3);
+  panel(0x0B1F4D, 1, 30, 10, 0, -10, 0);
+  scene.environment = pm.fromScene(env, .04).texture;
+
+  const g = new THREE.Group(); scene.add(g);
+  const sh = new THREE.Shape();
+  sh.moveTo(-1.02, -1.15); sh.lineTo(-.06, 1.22); sh.lineTo(.06, 1.22); sh.lineTo(1.02, -1.15);
+  sh.lineTo(.74, -1.15); sh.lineTo(0, .7); sh.lineTo(-.74, -1.15); sh.closePath();
+  const geoA = new THREE.ExtrudeGeometry(sh, {depth:.34, bevelEnabled:true, bevelThickness:.05, bevelSize:.035, bevelSegments:6, curveSegments:4});
+  geoA.center();
+  g.add(new THREE.Mesh(geoA, new THREE.MeshPhysicalMaterial({color:0x0B1F4D, metalness:.3, roughness:.35, clearcoat:.5, clearcoatRoughness:.2, envMapIntensity:.25})));
+  const kh = new THREE.Shape();
+  kh.absarc(0, 0, .15, -Math.PI * .3, Math.PI * 1.3, false); kh.lineTo(-.12, -.5); kh.lineTo(.12, -.5); kh.closePath();
+  const geoK = new THREE.ExtrudeGeometry(kh, {depth:.16, bevelEnabled:true, bevelThickness:.02, bevelSize:.015, bevelSegments:3, curveSegments:24});
+  geoK.translate(0, 0, -.08);
+  const K = new THREE.Mesh(geoK, new THREE.MeshBasicMaterial({color:0xD7263D}));
+  K.position.set(0, -.42, 0); g.add(K);
+  const ring = (r, col, o) => new THREE.Mesh(new THREE.TorusGeometry(r, .008, 8, 220), new THREE.MeshBasicMaterial({color:col, transparent:true, opacity:o}));
+  const r1 = ring(1.6, 0x1F3FBF, .55), r2 = ring(1.85, 0xD7263D, .4);
+  r1.rotation.set(1.38, .18, 0); r2.rotation.set(1.48, -.22, 0); g.add(r1, r2);
+  const shTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); const gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(11,31,77,.35)'); gr.addColorStop(1, 'rgba(11,31,77,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.1), new THREE.MeshBasicMaterial({map:shTex, transparent:true, depthWrite:false}));
+  shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
+  scene.add(new THREE.AmbientLight(0xffffff, .25));
+  const d1 = new THREE.DirectionalLight(0xffffff, .9); d1.position.set(2, 5, 6); scene.add(d1);
+  const d2 = new THREE.PointLight(0x4D7CFF, 12, 20); d2.position.set(-4, 1, 3); scene.add(d2);
+  const d3 = new THREE.PointLight(0xFF3355, 8, 20); d3.position.set(4, -1, 2.5); scene.add(d3);
+  const N = 260, pos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++){ pos[i*3] = (Math.random() - .5) * 14; pos[i*3+1] = Math.random() * 7 - 1; pos[i*3+2] = (Math.random() - .5) * 8 - 2; }
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(pg, new THREE.PointsMaterial({color:0x1F3FBF, size:.03, transparent:true, opacity:.45}));
+  scene.add(pts);
+
+  let W = 1, H = 1, mob = false;
+  size = function(){ const r = cv.getBoundingClientRect(); if (!r.width) return; W = r.width || innerWidth; H = r.height || innerHeight; mob = W < 700; R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); };
+  size(); addEventListener('resize', () => size());
+  let tx = 0, ty = 0, mx = 0, my = 0;
+  addEventListener('pointermove', e => { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; }, {passive:true});
+  const clock = new THREE.Clock();
+  frame = function(){
+    if (!on) { running = false; return; }
+    const t = RM ? 1.5 : clock.getElapsedTime();
+    mx += (tx - mx) * .05; my += (ty - my) * .05;
+    const sc = mob ? 1.3 : 1.9, y = mob ? .25 : .1;
+    g.scale.setScalar(sc);
+    g.position.set(0, y + Math.sin(t * .9) * .05, 0);
+    g.rotation.y = t * .5 + mx * .4;
+    g.rotation.x = .06 + my * .2;
+    r1.rotation.z = t * .25; r2.rotation.z = -t * .18;
+    shadow.position.set(0, y - 1.05 * sc - .15, 0); shadow.scale.setScalar(1 - Math.sin(t * .9) * .04);
+    pts.rotation.y = t * .015;
+    cam.position.set(mx * .6, .6 - my * .3, 9);
+    cam.lookAt(0, .05, 0);
+    R.render(scene, cam);
+    if (!RM) requestAnimationFrame(frame); else running = false;
+  };
+  return api;
+})();
+
+route();
+</script>
+</body>
+</html>
