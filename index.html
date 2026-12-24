@@ -466,7 +466,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .vals .tile{cursor:default}
 .founder{display:flex;gap:32px;align-items:center;padding:clamp(28px,4vw,44px);max-width:820px;margin:0 auto}
 @media (max-width:620px){.founder{flex-direction:column;text-align:center}}
-.founder .av{flex:none;width:120px;height:120px;border-radius:50%;display:grid;place-items:center;font-size:38px;font-weight:600;color:#fff;background:radial-gradient(circle at 30% 30%,#1F3FBF,#0B1F4D);box-shadow:0 0 0 6px #fff,0 0 0 7px rgba(31,63,191,.3),0 20px 40px rgba(11,31,77,.25)}
+.founder .av{flex:none;width:120px;height:120px;border-radius:50%;object-fit:cover;display:grid;place-items:center;font-size:38px;font-weight:600;color:#fff;background:radial-gradient(circle at 30% 30%,#1F3FBF,#0B1F4D);box-shadow:0 0 0 6px #fff,0 0 0 7px rgba(31,63,191,.3),0 20px 40px rgba(11,31,77,.25)}
 .founder h3{font-size:26px}
 .founder .role{color:var(--bleu);font-weight:500;margin:4px 0 12px}
 .founder .bio{color:var(--muted)}
@@ -818,7 +818,7 @@ footer .bottom{margin-top:48px;padding-top:22px;border-top:1px solid rgba(157,17
     <div class="c">
       <div class="sh rv"><h2>Le fondateur.</h2></div>
       <div class="founder card rv">
-        <div class="av" translate="no">EM</div>
+        <img class="av" src="fondateur.jpg" alt="Elie Monceau, fondateur d'Arcane Growth" width="120" height="120" loading="lazy">
         <div><h3 translate="no">Elie Monceau</h3><p class="role">Fondateur</p><p class="bio"><span class="ph-x">[présentation du fondateur à compléter]</span></p></div>
       </div>
     </div>
