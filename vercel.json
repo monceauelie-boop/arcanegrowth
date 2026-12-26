@@ -2,7 +2,7 @@
   "cleanUrls": true,
   "rewrites": [
     {
-      "source": "/(agents-ia|deroulement|tarifs|faq|qui-sommes-nous|contact|mentions-legales|cgv|confidentialite|applications)",
+      "source": "/(agents-ia|deroulement|tarifs|faq|qui-sommes-nous|cenacle|contact|mentions-legales|cgv|confidentialite|applications)",
       "destination": "/index.html"
     },
     {
