@@ -2,11 +2,7 @@
   "cleanUrls": true,
   "rewrites": [
     {
-      "source": "/(agents-ia|deroulement|tarifs|faq|qui-sommes-nous|cenacle|contact|mentions-legales|cgv|confidentialite|applications)",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/applications/(maintenance|methode|conditions)",
+      "source": "/(agents-ia|deroulement|tarifs|faq|qui-sommes-nous|cenacle|contact|mentions-legales|cgv|confidentialite)",
       "destination": "/index.html"
     },
     {
@@ -27,6 +23,23 @@
           "value": "DENY"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/applications/methode",
+      "destination": "/deroulement",
+      "permanent": false
+    },
+    {
+      "source": "/applications",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/applications/:page",
+      "destination": "/",
+      "permanent": false
     }
   ]
 }
