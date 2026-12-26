@@ -1,6 +1,13 @@
 {
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/(agents-ia|deroulement|tarifs|faq|qui-sommes-nous|contact|mentions-legales|cgv|confidentialite)", "destination": "/index.html" }
+    {
+      "source": "/(agents-ia|deroulement|tarifs|faq|qui-sommes-nous|contact|mentions-legales|cgv|confidentialite|applications)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/applications/(maintenance|methode|conditions)",
+      "destination": "/index.html"
+    }
   ]
 }
