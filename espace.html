@@ -348,7 +348,7 @@ const api = {
     if (code.trim() !== u.totp) throw new Refus('Code incorrect.');
     SESSION.mfa = true;
   },
-  logout(){ SESSION = null; },
+  logout(){ SESSION = null; UI.ctab = null; UI.cd = null; },
   moi(){ need(); if (SESSION.role === 'admin') return {role:'admin', nom:'Elie'}; const c = DB.clients.find(x => x.id === SESSION.client); return {role:'client', nom:c.nom}; },
   mesAgents(){ need(); return DB.agents.filter(a => a.client === SESSION.client); },
   mesTickets(){ need(); return DB.tickets.filter(t => t.client === SESSION.client && !t.interne).map(projClient).sort((a, b) => b.cree.localeCompare(a.cree)); },
@@ -582,10 +582,19 @@ function vueRefus(){
 /* ---------- espace client ---------- */
 function vueClient(){
   save();
-  const me = api.moi(), ags = api.mesAgents(), ts = api.mesTickets();
+  const me = api.moi(), ags = api.mesAgents(), ts = api.mesTickets(), ds = api.mesDevis();
   const agName = id => AGENTS[ags.find(a => a.id === id)?.type]?.n || '';
+  const T = UI.ctab || 'tickets';
+  const aFaire = ds.filter(d => ['À signer', 'À payer'].includes(d.statut)).length;
+  const onglets = [['tickets', 'Tickets', ts.filter(t => !['Terminé', 'Refusé'].includes(t.statut)).length || ''], ['contrats', 'Devis et contrats', aFaire || ''], ['demande', 'Demander un devis', ''], ['factures', 'Factures et abonnement', '']];
   app.innerHTML = `<div class="page c">
     <div class="hd1"><div><h1>Bonjour, ${esc(me.nom)}.</h1><p>Vos agents, vos contrats, vos factures et vos demandes, au même endroit.</p></div></div>
+    <div class="tabs" role="tablist" id="ctabs">${onglets.map(([k, l, n]) => `<button role="tab" data-c="${k}" aria-selected="${T === k}">${l}<em>${n}</em></button>`).join('')}</div>
+    <div id="cpage"></div></div>`;
+  $$('#ctabs button').forEach(b => b.onclick = () => { UI.ctab = b.dataset.c; UI.sel = null; vueClient(); });
+  const page = $('#cpage');
+  if (T === 'tickets') {
+    page.innerHTML = `${aFaire ? `<div class="info" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">${aFaire === 1 ? 'Un devis attend votre action.' : aFaire + ' devis attendent votre action.'}<button class="btn btn-p btn-sm" id="goC">Voir mes devis et contrats</button></div>` : ''}
     <h2 class="sec">Vos agents</h2>
     <div class="agents">${ags.map(a => `<div class="card ag"><span class="ic"><svg class="i" viewBox="0 0 24 24">${AGENTS[a.type].i}</svg></span><div><b>${AGENTS[a.type].n}</b>${a.etapes ? `<small class="et">Installation : ${a.etapes.filter(e => e[1]).length} étapes sur ${a.etapes.length}</small>` : '<small>En service</small>'}</div></div>`).join('') || '<p class="muted">Aucun agent pour le moment.</p>'}</div>
     <div class="grid2">
@@ -594,11 +603,12 @@ function vueClient(){
         <div class="tlist" id="tl">${ts.map(t => `<div class="card trow${UI.sel === t.id ? ' on' : ''}" data-id="${t.id}" tabindex="0"><span class="ref">${t.ref}</span><span class="t"><b>${esc(t.desc)}</b><small>${TYPES[t.type]} · ${esc(agName(t.agent))} · ${fmt(t.cree)}</small></span>${pill(t.statut)}</div>`).join('') || '<div class="card empty">Aucun ticket pour le moment.</div>'}</div>
         <div id="det" style="margin-top:14px"></div>
       </div>
-    </div></div>`;
-  $('.page .agents').after(blocClientCommerce());
-  formTicket(ags);
-  $$('#tl .trow').forEach(r => { const o = () => { UI.sel = r.dataset.id; vueClient(); }; r.onclick = o; r.onkeydown = e => { if (e.key === 'Enter') o(); }; });
-  if (UI.sel) detailClient(UI.sel, agName);
+    </div>`;
+    $('#goC') && ($('#goC').onclick = () => { UI.ctab = 'contrats'; vueClient(); });
+    if (ags.length) formTicket(ags); else $('#newT').innerHTML = '<h2 class="sec">Nouveau ticket</h2><p class="muted">Vous pourrez envoyer un ticket dès que votre premier agent sera installé.</p>';
+    $$('#tl .trow').forEach(r => { const o = () => { UI.sel = r.dataset.id; vueClient(); }; r.onclick = o; r.onkeydown = e => { if (e.key === 'Enter') o(); }; });
+    if (UI.sel) detailClient(UI.sel, agName);
+  } else page.appendChild(blocClientCommerce(T));
 }
 function formTicket(ags){
   const box = $('#newT'), D = UI.draft;
@@ -1223,7 +1233,7 @@ function vuePaiement(id){
   const o = C.commandes[id];
   if (!o) { app.innerHTML = '<div class="denied c"><h1>Paiement introuvable.</h1></div>'; return; }
   const d = C.devis.find(x => x.id === o.devis);
-  if (o.etat === 'COMPLETED') { app.innerHTML = `<section class="auth"><div class="card rvx"><h1>Paiement accepté.</h1><p class="lead">${eur(o.montant)} payés. Votre espace client est ouvert avec l'email ${esc(d.client.email)} (mot de passe de démo : demo).</p><a class="btn btn-p" href="#">Ouvrir mon espace client</a></div></section>`; return; }
+  if (o.etat === 'COMPLETED') { app.innerHTML = `<section class="auth"><div class="card rvx"><h1>Paiement accepté.</h1><p class="lead">${eur(o.montant)} payés. Votre espace client est ouvert avec l'email ${esc(d.client.email)} (mot de passe de démo : demo).</p><a class="btn btn-p" href="#" onclick="UI.ctab='factures'">Ouvrir mon espace client</a></div></section>`; return; }
   app.innerHTML = `<section class="auth"><div class="card rvx"><p class="rvb">Revolut · page de paiement simulée · environnement de test</p><h1>${eur(o.montant)}</h1><p class="lead">Installation ${esc(prod(d.produit).nom)} · ${esc(d.client.entreprise)}</p>
     ${o.etat === 'FAILED' ? '<p class="err">Le paiement précédent a été refusé. Vous pouvez réessayer.</p>' : ''}
     ${d.calc.mensuel > 0 ? `<label class="ckl"><input type="checkbox" id="mand"> J'autorise le prélèvement mensuel de ${eur(d.calc.mensuel * (1 + d.tva / 100))} toutes taxes comprises pour la maintenance, arrêtable avec un préavis d'un mois.</label>` : ''}
@@ -1237,7 +1247,7 @@ function vuePaiement(id){
 }
 
 /* --- espace client : devis, contrats, factures, abonnement --- */
-function blocClientCommerce(){
+function blocClientCommerce(part){
   const ds = api.mesDevis(), fs = api.mesFactures(), ab = api.monAbonnement();
   const wrap = document.createElement('div');
   const box = document.createElement('div'); box.className = 'grid2'; box.style.marginBottom = '30px';
@@ -1248,6 +1258,8 @@ function blocClientCommerce(){
   box.innerHTML = `<div class="card pad"><h2 class="sec">Vos devis et contrats</h2>${lignes || '<p class="muted">Aucun devis pour le moment.</p>'}</div>
     <div class="card pad"><h2 class="sec">Factures et abonnement</h2>${ab.map(a => `<div class="line"><span><b>Maintenance ${esc(prod(a.produit).nom)}</b><br><small class="muted">${eur(a.mensuel)} hors taxes par mois · prochain prélèvement le ${fmt(a.prochain)}${a.fin ? ` · fin le ${fmt(a.fin)}` : ''}</small></span>${dpill(a.statut)}</div>`).join('')}
       ${fs.map(f => `<div class="line"><span><b>${esc(f.num)}</b> · ${esc(f.libelle)}<br><small class="muted">${eur(f.ttc)} toutes taxes comprises · ${fmt(f.d)}</small></span><button class="btn btn-s btn-sm" data-cf="${f.id}">Voir</button></div>`).join('') || (ab.length ? '' : '<p class="muted">Aucune facture.</p>')}</div>`;
+  if (part === 'demande') { wrap.appendChild(blocDemandeDevis()); return wrap; }
+  box.className = ''; box.firstElementChild.hidden = part !== 'contrats'; box.lastElementChild.hidden = part !== 'factures';
   wrap.appendChild(box);
   $$('[data-cd]', box).forEach(b => b.onclick = () => { const d = ds.find(x => x.id === b.dataset.cd); voirDoc('Contrat signé ' + d.num, d.documents.devis + d.documents.conditions + d.documents.annexe + sigBloc(d)); });
   $$('[data-cf]', box).forEach(b => b.onclick = () => { const f = fs.find(x => x.id === b.dataset.cf); voirDoc('Facture ' + f.num, f.html); });
@@ -1259,15 +1271,15 @@ function blocClientCommerce(){
     form.classList.add('mscroll'); const x = document.createElement('button'); x.type = 'button'; x.className = 'btn btn-s btn-sm mx'; x.textContent = 'Fermer'; x.onclick = () => m.remove(); form.prepend(x);
     m.appendChild(form); m.onclick = e => { if (e.target === m) m.remove(); }; document.body.appendChild(m);
   });
-  wrap.appendChild(blocDemandeDevis());
   return wrap;
 }
 function blocDemandeDevis(){
   const c = document.createElement('div'); c.className = 'card pad'; c.id = 'ddv'; c.style.marginBottom = '30px';
   const R = UI.cd;
   if (R && R.fini) {
-    c.innerHTML = `<h2 class="sec">Demander un devis</h2><p class="info">Demande reçue : devis ${esc(R.fini)}. Il apparaît dans « Vos devis et contrats ». Vous recevrez un email dès qu'il sera prêt à signer.</p><button class="btn btn-s btn-sm" id="cdNew">Faire une autre demande</button>`;
+    c.innerHTML = `<h2 class="sec">Demander un devis</h2><p class="info">Demande reçue : devis ${esc(R.fini)}. Vous le retrouvez dans l'onglet « Devis et contrats ». Vous recevrez un email dès qu'il sera prêt à signer.</p><div class="acts"><button class="btn btn-p btn-sm" id="cdVoir">Voir mes devis et contrats</button><button class="btn btn-s btn-sm" id="cdNew">Faire une autre demande</button></div>`;
     $('#cdNew', c).onclick = () => { UI.cd = null; vueClient(); };
+    $('#cdVoir', c).onclick = () => { UI.cd = null; UI.ctab = 'contrats'; vueClient(); };
     return c;
   }
   if (R && R.q) {
