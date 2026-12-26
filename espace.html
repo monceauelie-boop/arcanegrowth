@@ -238,6 +238,9 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px}
 @media (max-width:560px){.mini input{width:100px}.line{flex-wrap:wrap}}
 
 .demo .sw{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;max-width:100%}
+
+.mscroll{max-height:90vh;overflow:auto;position:relative}
+.mscroll .mx{float:right;margin:-6px -6px 6px 10px}
 </style>
 </head>
 <body>
@@ -960,7 +963,7 @@ function creerDevis({produit, client, criteres, qa, source, ticket}){
   const p = prod(produit); if (!p) throw new Refus('Produit inconnu');
   const d = {id:'d' + rand(6), num:numero('D', p.societe), version:1, produit, client, criteres, qa:qa || [], source, ticket:ticket || null, tva:20, validite:30, cree:nowC(), statut:'Brouillon', relances:[], jeton:rand(16), clientId:null, mensuelManuel:null};
   const own = DB.clients.find(c => c.email === client.email); if (own) d.clientId = own.id;
-  majCalcul(d);
+  majCalcul(d); d.documents = documents(d);
   C.devis.push(d);
   cmail('elie@arcanegrowth.test', `Nouveau devis ${d.num} : ${p.nom}, ${client.entreprise}`);
   decider(d);
@@ -969,6 +972,7 @@ function creerDevis({produit, client, criteres, qa, source, ticket}){
 function majCalcul(d){ const p = prod(d.produit); d.calc = calcul(p, d.criteres, d.mensuelManuel); d.raisons = raisonsValidation(p, d.criteres, d.calc); }
 function decider(d){
   const p = prod(d.produit);
+  if (d.source === 'admin') { d.statut = d.raisons.length ? 'À valider' : 'Prêt'; return; }
   if (d.raisons.length) { d.statut = 'À valider'; return; }
   if (!p.modele.valide) { d.statut = 'Bloqué'; d.raisons = ['Modèle de contrat non validé : envoi réel bloqué']; return; }
   envoyerDevis(d);
@@ -1076,7 +1080,11 @@ function facture(d, cl, libelle, ht, o, avoir){
 
 /* ---------- API (contrôles de session) ---------- */
 Object.assign(api, {
-  mesDevis(){ need(); if (SESSION.role !== 'client') throw new Refus('Réservé aux clients'); return C.devis.filter(d => d.clientId === SESSION.client).map(d => ({id:d.id, num:d.num, produit:d.produit, statut:d.statut, calc:{install:d.calc.install, mensuel:d.calc.mensuel}, tva:d.tva, jeton:['Envoyé'].includes(d.statut) ? d.jeton : null, signe:!!d.signature, documents:d.signature ? d.documents : null, signature:d.signature || null})); },
+  mesDevis(){ need(); if (SESSION.role !== 'client') throw new Refus('Réservé aux clients'); return C.devis.filter(d => d.clientId === SESSION.client).map(d => { const vu = ['Envoyé', 'Signé', 'Payé', 'Expiré'].includes(d.statut); return {id:d.id, num:d.num, produit:d.produit, version:d.version, validite:d.validite, envoye:d.envoye, statut:STATUT_CLIENT[d.statut] || d.statut, calc:vu ? {install:d.calc.install, mensuel:d.calc.mensuel} : null, tva:d.tva, documents:vu ? d.documents : null, signature:d.signature || null}; }); },
+  demanderDevis({produit, texte, criteres, qa}){ need(); if (SESSION.role !== 'client') throw new Refus('Réservé aux clients'); const cl = DB.clients.find(c => c.id === SESSION.client); const d = creerDevis({produit, client:{entreprise:cl.nom, nom:cl.nom, email:cl.email}, criteres, qa, source:'espace client'}); d.texte = texte; d.clientId = cl.id; return d.num; },
+  async signerMonDevis(id, v){ need(); const d = C.devis.find(x => x.id === id && x.clientId === SESSION.client); if (!d || SESSION.role !== 'client') throw new Refus('Devis introuvable'); return signer(d.jeton, v); },
+  payerMonDevis(id){ need(); const d = C.devis.find(x => x.id === id && x.clientId === SESSION.client); if (!d || SESSION.role !== 'client') throw new Refus('Devis introuvable'); if (d.statut !== 'Signé') throw new Refus('Le paiement s\'ouvre après la signature.'); const o = Object.values(C.commandes).find(x => x.devis === d.id && x.type === 'installation' && x.etat === 'PENDING') || creerCommande(d, 'installation', d.calc.install); return o.id; },
+  devisAdmin(v){ need('admin'); let client = v.client; if (v.clientId) { const c = DB.clients.find(x => x.id === v.clientId); client = {entreprise:c.nom, nom:c.nom, email:c.email}; } if (!client.entreprise || !/^\S+@\S+\.\S+$/.test(client.email || '')) throw new Refus('Entreprise et email du client requis.'); const d = creerDevis({produit:v.produit, client, criteres:v.criteres, qa:[], source:'admin'}); d.texte = v.note || ''; d.tva = v.tva; d.validite = v.validite; if (v.mensuelManuel != null) d.mensuelManuel = v.mensuelManuel; majCalcul(d); d.documents = documents(d); decider(d); return d.id; },
   mesFactures(){ need(); if (SESSION.role !== 'client') throw new Refus('Réservé aux clients'); return C.factures.filter(f => f.client === SESSION.client); },
   monAbonnement(){ need(); return C.abonnements.filter(a => a.client === SESSION.client); },
   tousDevis(){ need('admin'); return C.devis; },
@@ -1086,7 +1094,7 @@ Object.assign(api, {
   nouvelleVersionModele(id, ajout){ need('admin'); const m = prod(id).modele; m.version++; m.valide = false; m.ajout = ajout; },
   validerEtEnvoyer(id){ need('admin'); const d = C.devis.find(x => x.id === id); envoyerDevis(d); },
   refuserDevis(id){ need('admin'); C.devis.find(x => x.id === id).statut = 'Refusé'; },
-  majDevis(id, v){ need('admin'); const d = C.devis.find(x => x.id === id); if (['Envoyé', 'Signé', 'Payé'].includes(d.statut)) { d.version++; } Object.assign(d.criteres, v.criteres || {}); if (v.tva != null) d.tva = v.tva; if (v.validite != null) d.validite = v.validite; if (v.mensuelManuel != null) d.mensuelManuel = v.mensuelManuel; majCalcul(d); if (!['Signé', 'Payé'].includes(d.statut)) d.statut = d.raisons.length ? 'À valider' : 'Prêt'; },
+  majDevis(id, v){ need('admin'); const d = C.devis.find(x => x.id === id); if (['Envoyé', 'Signé', 'Payé'].includes(d.statut)) { d.version++; } Object.assign(d.criteres, v.criteres || {}); if (v.tva != null) d.tva = v.tva; if (v.validite != null) d.validite = v.validite; if (v.mensuelManuel != null) d.mensuelManuel = v.mensuelManuel; majCalcul(d); if (!['Signé', 'Payé'].includes(d.statut)) { d.statut = d.raisons.length ? 'À valider' : 'Prêt'; d.documents = documents(d); } },
   async rembourser(paiementId, code){ need('admin'); const u = DB.users.find(x => x.email === SESSION.email); if (code !== u.totp) throw new Refus('Code de double authentification incorrect'); const pay = C.paiements.find(x => x.id === paiementId); if (pay.statut !== 'Réussi') throw new Refus('Paiement non remboursable'); pay.statut = 'Remboursé'; const d = C.devis.find(x => x.id === pay.devis); facture(d, DB.clients.find(c => c.id === d.clientId), 'Remboursement', -pay.montant / (1 + d.tva / 100), null, true); cmail('elie@arcanegrowth.test', `Remboursement effectué : ${eur(pay.montant)}`); },
   annulerAbonnement(id){ need('admin'); const a = C.abonnements.find(x => x.id === id); a.statut = 'Annulé'; a.fin = new Date(Date.parse(nowC()) + 30 * 864e5).toISOString(); cmail(DB.clients.find(c => c.id === a.client).email, 'Arrêt de votre maintenance confirmé, préavis d\'un mois'); },
   async prelever(id, ok){ need('admin'); const a = C.abonnements.find(x => x.id === id); if (!['Actif', 'Paiement échoué', 'Annulé'].includes(a.statut)) throw new Refus('Abonnement terminé'); const d = C.devis.find(x => x.id === a.devis); const o = creerCommande(d, 'mensuel', a.mensuel); await envoyerWebhook(o, ok ? 'ORDER_COMPLETED' : 'ORDER_PAYMENT_DECLINED'); },
@@ -1129,7 +1137,8 @@ if (!C.seed) {
 /* ============================================================
    INTERFACES
    ============================================================ */
-const DPILL = {'Brouillon':'s-recu', 'À valider':'s-atester', 'Bloqué':'s-refuse', 'Prêt':'s-accepte', 'Envoyé':'s-accepte', 'Signé':'s-encours', 'Payé':'s-termine', 'Expiré':'s-recu', 'Refusé':'s-refuse', 'Actif':'s-termine', 'Paiement échoué':'s-refuse', 'Annulé':'s-atester', 'Terminé':'s-recu', 'Réussi':'s-termine', 'Échoué':'s-refuse', 'Remboursé':'s-atester'};
+const STATUT_CLIENT = {'Brouillon':'En préparation', 'À valider':'En préparation', 'Bloqué':'En préparation', 'Prêt':'En préparation', 'Envoyé':'À signer', 'Signé':'À payer', 'Payé':'Payé', 'Expiré':'Expiré', 'Refusé':'Refusé'};
+const DPILL = {'En préparation':'s-recu', 'À signer':'s-atester', 'À payer':'s-encours', 'Brouillon':'s-recu', 'À valider':'s-atester', 'Bloqué':'s-refuse', 'Prêt':'s-accepte', 'Envoyé':'s-accepte', 'Signé':'s-encours', 'Payé':'s-termine', 'Expiré':'s-recu', 'Refusé':'s-refuse', 'Actif':'s-termine', 'Paiement échoué':'s-refuse', 'Annulé':'s-atester', 'Terminé':'s-recu', 'Réussi':'s-termine', 'Échoué':'s-refuse', 'Remboursé':'s-atester'};
 const dpill = s => `<span class="pill ${DPILL[s] || 's-recu'}">${esc(s)}</span>`;
 
 /* --- page publique : demande de devis --- */
@@ -1176,31 +1185,36 @@ function etapeDevis(){
 }
 
 /* --- page de signature (lien unique envoyé par email) --- */
-function vueSigner(jeton){
-  const d = C.devis.find(x => x.jeton === jeton);
-  if (!d) { app.innerHTML = '<div class="denied c"><h1>Lien invalide.</h1></div>'; return; }
-  const p = prod(d.produit), k = d.calc;
-  if (d.statut === 'Signé' || d.statut === 'Payé') {
-    const o = Object.values(C.commandes).find(x => x.devis === d.id && x.type === 'installation' && x.etat !== 'FAILED');
-    app.innerHTML = `<section class="auth"><div class="card" style="width:min(620px,100%)"><h1>Contrat signé.</h1><p class="lead">Signé par ${esc(d.signature.nom)} le ${fmt(d.signature.date)}. Le PDF signé vous a été envoyé par email.</p>
-      <div class="acts" style="margin-bottom:16px"><button class="btn btn-s btn-sm" data-doc="devis">Devis</button><button class="btn btn-s btn-sm" data-doc="conditions">Conditions</button><button class="btn btn-s btn-sm" data-doc="annexe">Annexe données</button></div>
-      ${d.statut === 'Payé' ? '<p class="info">Installation payée. Votre espace client est ouvert.</p>' : `<button class="btn btn-p" id="pay" style="width:100%">Payer l'installation : ${eur(k.install * (1 + d.tva / 100))} toutes taxes comprises</button>`}</div></section>`;
-    $$('[data-doc]').forEach(b => b.onclick = () => voirDoc(b.textContent, d.documents[b.dataset.doc] + sigBloc(d)));
-    $('#pay') && ($('#pay').onclick = () => { const c = o && o.etat === 'PENDING' ? o : creerCommande(d, 'installation', k.install); save(); location.hash = '#paiement/' + c.id; });
-    return;
-  }
-  if (d.statut !== 'Envoyé') { app.innerHTML = `<div class="denied c"><h1>Ce devis n'est plus disponible.</h1><p class="muted">Statut : ${esc(d.statut)}</p></div>`; return; }
-  app.innerHTML = `<section class="auth"><form class="card" id="sg" style="width:min(640px,100%)" novalidate><h1>Signer votre contrat.</h1>
-    <p class="lead">${esc(p.nom)} pour ${esc(d.client.entreprise)} · devis ${esc(d.num)}, version ${d.version}</p>
+function formSignature(d, faire){
+  const k = d.calc;
+  const html = `<h1>Signer votre contrat.</h1><p class="lead">${esc(prod(d.produit).nom)} · devis ${esc(d.num)}, version ${d.version} · valable ${d.validite} jours</p>
     <div class="stats" style="grid-template-columns:1fr 1fr"><div class="card"><small>Installation</small><b>${eur(k.install)}</b><small>hors taxes</small></div><div class="card"><small>Maintenance</small><b>${eur(k.mensuel)}</b><small>hors taxes par mois</small></div></div>
-    ${[['devis', 'Le devis'], ['conditions', 'Les conditions de vente et de maintenance'], ['annexe', 'L\'annexe données personnelles']].map(([kk, l]) => `<div class="sgrow"><label class="ckl"><input type="checkbox" name="${kk}"> J'accepte ${l.charAt(0).toLowerCase() + l.slice(1)}</label><button type="button" class="btn btn-s btn-sm" data-doc="${kk}">Lire</button></div>`).join('')}
+    ${[['devis', 'le devis'], ['conditions', 'les conditions de vente et de maintenance'], ['annexe', 'l\'annexe données personnelles']].map(([kk, l]) => `<div class="sgrow"><label class="ckl"><input type="checkbox" name="${kk}"> J'accepte ${l}</label><button type="button" class="btn btn-s btn-sm" data-doc="${kk}">Lire</button></div>`).join('')}
     <label class="ckl"><input type="checkbox" name="pro"> J'agis en tant que professionnel.</label>
     <label class="ckl"><input type="checkbox" name="pouvoir"> J'ai le droit d'engager mon entreprise.</label>
     <label class="fl" style="margin-top:12px">Nom et prénom du signataire<input name="nom" autocomplete="name"></label>
     <p class="err" id="sgErr"></p><button class="btn btn-p" style="width:100%">Signer une seule fois</button>
-    <p class="muted" style="font-size:12.5px;margin-top:10px">Signature électronique simulée. En version réelle : service de signature choisi, avec dossier de preuve.</p></form></section>`;
-  $$('[data-doc]').forEach(b => b.onclick = () => voirDoc(b.closest('.sgrow').innerText.replace('Lire', '').trim(), d.documents[b.dataset.doc]));
-  $('#sg').onsubmit = async e => { e.preventDefault(); const f = e.target; try { await signer(jeton, {nom:f.nom.value, coches:{devis:f.devis.checked, conditions:f.conditions.checked, annexe:f.annexe.checked}, pro:f.pro.checked, pouvoir:f.pouvoir.checked}); save(); vueSigner(jeton); toast('Contrat signé'); } catch (x) { $('#sgErr').textContent = x.message; } };
+    <p class="muted" style="font-size:12.5px;margin-top:10px">Signature électronique simulée. En version réelle : le service de signature choisi, avec son dossier de preuve. Le paiement s'ouvre après la signature.</p>`;
+  const f = document.createElement('form'); f.className = 'card'; f.id = 'sg'; f.noValidate = true; f.style.width = 'min(640px,100%)'; f.innerHTML = html;
+  $$('[data-doc]', f).forEach(b => b.onclick = () => voirDoc(b.previousElementSibling.textContent.trim().replace('J\'accepte ', ''), d.documents[b.dataset.doc]));
+  f.onsubmit = async e => { e.preventDefault(); try { await faire({nom:f.nom.value, coches:{devis:f.devis.checked, conditions:f.conditions.checked, annexe:f.annexe.checked}, pro:f.pro.checked, pouvoir:f.pouvoir.checked}); } catch (x) { $('#sgErr', f).textContent = x.message; } };
+  return f;
+}
+function vueSigner(jeton){
+  const d = C.devis.find(x => x.jeton === jeton);
+  if (!d) { app.innerHTML = '<div class="denied c"><h1>Lien invalide.</h1></div>'; return; }
+  const k = d.calc;
+  if (d.statut === 'Signé' || d.statut === 'Payé') {
+    app.innerHTML = `<section class="auth"><div class="card" style="width:min(620px,100%)"><h1>Contrat signé.</h1><p class="lead">Signé par ${esc(d.signature.nom)} le ${fmt(d.signature.date)}. Le PDF signé vous a été envoyé par email.</p>
+      <div class="acts" style="margin-bottom:16px"><button class="btn btn-s btn-sm" data-doc="devis">Devis</button><button class="btn btn-s btn-sm" data-doc="conditions">Conditions</button><button class="btn btn-s btn-sm" data-doc="annexe">Annexe données</button></div>
+      ${d.statut === 'Payé' ? '<p class="info">Installation payée. Votre espace client est ouvert.</p>' : `<button class="btn btn-p" id="pay" style="width:100%">Payer l'installation : ${eur(k.install * (1 + d.tva / 100))} toutes taxes comprises</button>`}</div></section>`;
+    $$('[data-doc]').forEach(b => b.onclick = () => voirDoc(b.textContent, d.documents[b.dataset.doc] + sigBloc(d)));
+    $('#pay') && ($('#pay').onclick = () => { const o = Object.values(C.commandes).find(x => x.devis === d.id && x.type === 'installation' && x.etat === 'PENDING') || creerCommande(d, 'installation', k.install); save(); location.hash = '#paiement/' + o.id; });
+    return;
+  }
+  if (d.statut !== 'Envoyé') { app.innerHTML = `<div class="denied c"><h1>Ce devis n'est plus disponible.</h1><p class="muted">Statut : ${esc(d.statut)}</p></div>`; return; }
+  app.innerHTML = '<section class="auth" id="sgw"></section>';
+  $('#sgw').appendChild(formSignature(d, async v => { await signer(jeton, v); save(); vueSigner(jeton); toast('Contrat signé'); }));
 }
 const sigBloc = d => d.signature ? `<div class="sig">Signé électroniquement par ${esc(d.signature.nom)} le ${fmt(d.signature.date)} · devis version ${d.signature.versionDevis} · modèle version ${d.signature.versionModele} · empreinte ${esc(String(d.signature.empreinte).slice(0, 16))}</div>` : '';
 
@@ -1225,13 +1239,60 @@ function vuePaiement(id){
 /* --- espace client : devis, contrats, factures, abonnement --- */
 function blocClientCommerce(){
   const ds = api.mesDevis(), fs = api.mesFactures(), ab = api.monAbonnement();
+  const wrap = document.createElement('div');
   const box = document.createElement('div'); box.className = 'grid2'; box.style.marginBottom = '30px';
-  box.innerHTML = `<div class="card pad"><h2 class="sec">Vos devis et contrats</h2>${ds.map(d => `<div class="line"><span><b>${esc(d.num)}</b> · ${esc(prod(d.produit).nom)}<br><small class="muted">${eur(d.calc.install)} puis ${eur(d.calc.mensuel)} par mois, hors taxes</small></span><span class="acts">${dpill(d.statut)}${d.jeton ? `<a class="btn btn-p btn-sm" href="#signer/${d.jeton}">Signer</a>` : ''}${d.documents ? `<button class="btn btn-s btn-sm" data-cd="${d.id}">Contrat signé</button>` : ''}</span></div>`).join('') || '<p class="muted">Aucun devis.</p>'}</div>
+  const lignes = ds.slice().reverse().map(d => `<div class="line"><span><b>${esc(d.num)}</b> · ${esc(prod(d.produit).nom)}<br><small class="muted">${d.calc ? `${eur(d.calc.install)} puis ${eur(d.calc.mensuel)} par mois, hors taxes` : 'Votre devis est en préparation. Vous serez prévenu par email.'}</small></span><span class="acts">${dpill(d.statut)}
+    ${d.statut === 'À signer' ? `<button class="btn btn-p btn-sm" data-sg="${d.id}">Lire et signer</button>` : ''}
+    ${d.statut === 'À payer' ? `<button class="btn btn-p btn-sm" data-py="${d.id}">Payer l'installation</button>` : ''}
+    ${d.signature ? `<button class="btn btn-s btn-sm" data-cd="${d.id}">Contrat signé</button>` : ''}</span></div>`).join('');
+  box.innerHTML = `<div class="card pad"><h2 class="sec">Vos devis et contrats</h2>${lignes || '<p class="muted">Aucun devis pour le moment.</p>'}</div>
     <div class="card pad"><h2 class="sec">Factures et abonnement</h2>${ab.map(a => `<div class="line"><span><b>Maintenance ${esc(prod(a.produit).nom)}</b><br><small class="muted">${eur(a.mensuel)} hors taxes par mois · prochain prélèvement le ${fmt(a.prochain)}${a.fin ? ` · fin le ${fmt(a.fin)}` : ''}</small></span>${dpill(a.statut)}</div>`).join('')}
-      ${fs.map(f => `<div class="line"><span><b>${esc(f.num)}</b> · ${esc(f.libelle)}<br><small class="muted">${eur(f.ttc)} toutes taxes comprises · ${fmt(f.d)}</small></span><button class="btn btn-s btn-sm" data-cf="${f.id}">Voir</button></div>`).join('') || '<p class="muted">Aucune facture.</p>'}</div>`;
+      ${fs.map(f => `<div class="line"><span><b>${esc(f.num)}</b> · ${esc(f.libelle)}<br><small class="muted">${eur(f.ttc)} toutes taxes comprises · ${fmt(f.d)}</small></span><button class="btn btn-s btn-sm" data-cf="${f.id}">Voir</button></div>`).join('') || (ab.length ? '' : '<p class="muted">Aucune facture.</p>')}</div>`;
+  wrap.appendChild(box);
   $$('[data-cd]', box).forEach(b => b.onclick = () => { const d = ds.find(x => x.id === b.dataset.cd); voirDoc('Contrat signé ' + d.num, d.documents.devis + d.documents.conditions + d.documents.annexe + sigBloc(d)); });
   $$('[data-cf]', box).forEach(b => b.onclick = () => { const f = fs.find(x => x.id === b.dataset.cf); voirDoc('Facture ' + f.num, f.html); });
-  return box;
+  $$('[data-py]', box).forEach(b => b.onclick = () => { try { const o = api.payerMonDevis(b.dataset.py); save(); location.hash = '#paiement/' + o; } catch (x) { toast(x.message); } });
+  $$('[data-sg]', box).forEach(b => b.onclick = () => {
+    const d = ds.find(x => x.id === b.dataset.sg);
+    const m = document.createElement('div'); m.className = 'modal'; m.id = 'sgModal';
+    const form = formSignature(d, async v => { await api.signerMonDevis(d.id, v); save(); m.remove(); vueClient(); toast('Contrat signé. Vous pouvez payer l\'installation.'); });
+    form.classList.add('mscroll'); const x = document.createElement('button'); x.type = 'button'; x.className = 'btn btn-s btn-sm mx'; x.textContent = 'Fermer'; x.onclick = () => m.remove(); form.prepend(x);
+    m.appendChild(form); m.onclick = e => { if (e.target === m) m.remove(); }; document.body.appendChild(m);
+  });
+  wrap.appendChild(blocDemandeDevis());
+  return wrap;
+}
+function blocDemandeDevis(){
+  const c = document.createElement('div'); c.className = 'card pad'; c.id = 'ddv'; c.style.marginBottom = '30px';
+  const R = UI.cd;
+  if (R && R.fini) {
+    c.innerHTML = `<h2 class="sec">Demander un devis</h2><p class="info">Demande reçue : devis ${esc(R.fini)}. Il apparaît dans « Vos devis et contrats ». Vous recevrez un email dès qu'il sera prêt à signer.</p><button class="btn btn-s btn-sm" id="cdNew">Faire une autre demande</button>`;
+    $('#cdNew', c).onclick = () => { UI.cd = null; vueClient(); };
+    return c;
+  }
+  if (R && R.q) {
+    c.innerHTML = `<h2 class="sec">Demander un devis</h2><div class="ai"><div class="h"><i>IA</i>Pour calculer votre devis<span class="cnt">question ${R.qa.length + 1} sur 3 maximum</span></div><p class="q">${esc(R.q.q)}</p>
+      <label class="fl" style="margin:0"><input id="cdRep" aria-label="Votre réponse"></label><p class="err" id="cdErr"></p>
+      <div class="acts"><button class="btn btn-p btn-sm" id="cdOk">Répondre</button><button class="btn btn-s btn-sm" id="cdSkip">Je ne sais pas</button></div></div>`;
+    const suite = rep => { const v = rep == null ? null : IAD.lireReponse(R.q.c, rep); R.qa.push({q:R.q.q, r:rep ?? 'Je ne sais pas'}); if (v != null) R.criteres[R.q.c] = v; R.demandes.push(R.q.c); etapeClient(); };
+    $('#cdOk', c).onclick = () => { const r = $('#cdRep', c).value.trim(); if (!r) return $('#cdErr', c).textContent = 'Écrivez une réponse, ou choisissez Je ne sais pas.'; suite(r); };
+    $('#cdSkip', c).onclick = () => suite(null);
+    return c;
+  }
+  c.innerHTML = `<h2 class="sec">Demander un devis</h2><p class="muted" style="margin:-4px 0 14px;font-size:14px">Un nouvel agent, une évolution ou un projet sur mesure. Le prix est calculé avec notre grille.</p>
+    <form id="cdf" novalidate><label class="fl">Produit<select name="produit">${C.produits.map(p => `<option value="${p.id}">${esc(p.nom)}</option>`).join('')}</select></label>
+    <label class="fl">Votre besoin<textarea name="texte" placeholder="Exemple : 2 outils à connecter, français et anglais, environ 800 conversations par mois."></textarea></label>
+    <p class="err" id="cdErr"></p><button class="btn btn-p">Demander mon devis</button></form>`;
+  $('#cdf', c).onsubmit = e => { e.preventDefault(); const f = e.target; if (f.texte.value.trim().length < 5) return $('#cdErr', c).textContent = 'Décrivez votre besoin en quelques mots.'; UI.cd = {produit:f.produit.value, texte:f.texte.value.trim(), criteres:IAD.extraire(prod(f.produit.value), f.texte.value), qa:[], demandes:[]}; etapeClient(); };
+  return c;
+}
+function etapeClient(){
+  const R = UI.cd, p = prod(R.produit), manque = IAD.manque(p, R.criteres).filter(q => !R.demandes.includes(q.c));
+  if (manque.length && R.qa.length < 3) { R.q = manque[0]; return vueClient(); }
+  R.q = null;
+  if (IAD.manque(p, R.criteres).length) { IAD.manque(p, R.criteres).forEach(q => { R.criteres[q.c] = q.c === 'volume' ? p.g.inclus : q.c === 'heures' ? 0 : 1; }); R.criteres.defauts = true; }
+  try { R.fini = api.demanderDevis(R); } catch (x) { toast(x.message); }
+  vueClient();
 }
 
 /* --- admin : nouveaux onglets --- */
@@ -1242,12 +1303,37 @@ function tabBord(){
     <div class="inl"><button class="btn btn-s btn-sm" data-j="1">Avancer d'1 jour</button><button class="btn btn-s btn-sm" data-j="3">Avancer de 3 jours</button><button class="btn btn-s btn-sm" data-j="7">Avancer de 7 jours</button><button class="btn btn-s btn-sm" data-j="30">Avancer de 30 jours</button><a class="btn btn-p btn-sm" href="#devis">Ouvrir le formulaire public de devis</a></div></div>`;
   $$('[data-j]').forEach(x => x.onclick = () => { api.avancer(+x.dataset.j); vueAdmin(); toast(`Temps avancé de ${x.dataset.j} jour(s)`); });
 }
+function formDevisAdmin(){
+  const p0 = prod(UI.ndp || 'service');
+  return `<form class="card pad" id="nda" novalidate style="margin-bottom:16px"><h2 class="sec">Nouveau devis et contrat</h2>
+    <div class="pgrid"><label class="mini">Client<select name="clientId"><option value="">Nouveau client</option>${DB.clients.map(c => `<option value="${c.id}">${esc(c.nom)}</option>`).join('')}</select></label>
+    <label class="mini nc">Entreprise<input name="entreprise"></label><label class="mini nc">Nom du contact<input name="nom"></label><label class="mini nc">Email<input name="email" type="email"></label><label class="mini nc">SIREN<input name="siren" inputmode="numeric"></label></div>
+    <div class="pgrid"><label class="mini">Produit<select name="produit">${C.produits.map(p => `<option value="${p.id}"${p.id === p0.id ? ' selected' : ''}>${esc(p.nom)}</option>`).join('')}</select></label>
+    <label class="mini">Connexions<input type="number" min="1" name="connexions" value="1"></label><label class="mini">Langues<input type="number" min="1" name="langues" value="1"></label>
+    <label class="mini">Volume (${esc(p0.unite)})<input type="number" min="0" name="volume" value="${p0.g.inclus}"></label><label class="mini">Heures sur mesure<input type="number" min="0" name="heures" value="0"></label>
+    ${p0.surMesure ? '<label class="mini">Mensuel HT<input type="number" min="0" name="mensuelManuel" value="0"></label>' : ''}
+    <label class="mini">TVA %<input type="number" min="0" step="0.1" name="tva" value="20"></label><label class="mini">Validité (jours)<input type="number" min="1" name="validite" value="30"></label></div>
+    <label class="fl" style="margin-top:10px">Note interne<textarea name="note" style="min-height:70px"></textarea></label>
+    <p class="err" id="ndaErr"></p><button class="btn btn-p btn-sm">Générer le devis et le contrat</button></form>`;
+}
+function brancherDevisAdmin(){
+  const f = $('#nda'), nc = () => $$('.nc', f).forEach(x => x.hidden = !!f.clientId.value);
+  f.clientId.onchange = nc; nc();
+  f.produit.onchange = () => { UI.ndp = f.produit.value; tabDevis(); };
+  f.onsubmit = e => {
+    e.preventDefault();
+    const v = {clientId:f.clientId.value || null, client:{entreprise:f.entreprise.value.trim(), nom:f.nom.value.trim(), email:f.email.value.trim().toLowerCase(), siren:f.siren.value.trim()}, produit:f.produit.value,
+      criteres:{connexions:+f.connexions.value, langues:+f.langues.value, volume:+f.volume.value, heures:+f.heures.value}, tva:+f.tva.value, validite:+f.validite.value, note:f.note.value.trim(), mensuelManuel:f.mensuelManuel ? +f.mensuelManuel.value : null};
+    try { UI.dsel = api.devisAdmin(v); UI.nd = false; vueAdmin(); toast('Devis et contrat générés'); } catch (x) { $('#ndaErr').textContent = x.message; }
+  };
+}
 function tabDevis(){
   const ds = [...api.tousDevis()].reverse();
   if (!UI.dsel || !ds.find(d => d.id === UI.dsel)) UI.dsel = ds[0]?.id;
-  $('#tab').innerHTML = `<div class="inl" style="margin-bottom:14px"><button class="btn btn-p btn-sm" id="ndv">Nouveau devis dans l'admin</button><span class="muted" style="font-size:13px">Même formulaire que le site, prix calculé par la grille.</span></div>
+  $('#tab').innerHTML = `<div class="inl" style="margin-bottom:14px"><button class="btn btn-p btn-sm" id="ndv">${UI.nd ? 'Fermer' : 'Créer un devis et son contrat'}</button><span class="muted" style="font-size:13px">Prix calculé par la grille, contrat rempli automatiquement.</span></div>${UI.nd ? formDevisAdmin() : ''}
     <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)"><div class="tlist">${ds.map(d => `<div class="card trow${d.id === UI.dsel ? ' on' : ''}" data-d="${d.id}" tabindex="0"><span class="ref" style="width:96px">${esc(d.num)}</span><span class="t"><b>${esc(d.client.entreprise)} · ${esc(prod(d.produit).nom)}</b><small>${eur(d.calc.install)} + ${eur(d.calc.mensuel)} par mois · marge ${Math.round(d.calc.marge)} %${d.calc.marge < prod(d.produit).margeMin ? ' · <b style="color:var(--rouge)">sous le minimum</b>' : ''}</small></span>${dpill(d.statut)}</div>`).join('') || '<div class="card empty">Aucun devis.</div>'}</div><div id="dfi"></div></div>`;
-  $('#ndv').onclick = () => { PD = null; location.hash = '#devis'; };
+  $('#ndv').onclick = () => { UI.nd = !UI.nd; tabDevis(); };
+  if (UI.nd) brancherDevisAdmin();
   $$('[data-d]').forEach(r => r.onclick = () => { UI.dsel = r.dataset.d; tabDevis(); });
   if (UI.dsel) ficheDevis(UI.dsel);
 }
@@ -1263,14 +1349,16 @@ function ficheDevis(id){
       ${p.surMesure ? `<label class="mini">Mensuel HT<input type="number" min="0" name="mensuelManuel" value="${d.mensuelManuel || 0}"></label>` : ''}<label class="mini">TVA %<input type="number" min="0" step="0.1" name="tva" value="${d.tva}"></label><label class="mini">Validité (jours)<input type="number" min="1" name="validite" value="${d.validite}"></label>
       <button class="btn btn-s btn-sm" id="recalc">Recalculer</button></div></div>
     <div class="blk"><div class="lb">Calcul</div><dl class="prep">${k.lignes.map(l => `<dt>${esc(l[0])}</dt><dd>${eur(l[1])}</dd>`).join('')}<dt>Installation hors taxes</dt><dd><b>${eur(k.install)}</b></dd><dt>Mensuel hors taxes</dt><dd><b>${eur(k.mensuel)}</b>${k.tranches ? ` (dont ${k.tranches} tranche(s))` : ''}</dd><dt>Coût IA estimé par mois</dt><dd>${eur(k.coutIA)}</dd><dt>Marge sur le mensuel</dt><dd style="${k.marge < p.margeMin ? 'color:var(--rouge);font-weight:600' : ''}">${Math.round(k.marge)} % (minimum ${p.margeMin} %)</dd></dl></div>
-    <div class="blk acts">${['À valider', 'Prêt', 'Bloqué', 'Brouillon'].includes(d.statut) ? '<button class="btn btn-p btn-sm" id="dsend">Valider et envoyer</button><button class="btn btn-r btn-sm" id="drej">Refuser</button>' : ''}${d.documents ? '<button class="btn btn-s btn-sm" id="dpdf">Voir les 3 documents</button>' : '<button class="btn btn-s btn-sm" id="dprev">Aperçu des documents</button>'}${d.statut === 'Envoyé' ? `<a class="btn btn-s btn-sm" href="#signer/${d.jeton}">Lien de signature du client (démo)</a>` : ''}</div>
+    <div class="blk acts">${['À valider', 'Prêt', 'Bloqué', 'Brouillon'].includes(d.statut) ? '<button class="btn btn-p btn-sm" id="dsend">Valider et envoyer</button><button class="btn btn-r btn-sm" id="drej">Refuser</button>' : ''}<button class="btn btn-s btn-sm" id="dpdf">Voir le contrat (3 documents)</button>${d.statut === 'Envoyé' ? `<a class="btn btn-s btn-sm" href="#signer/${d.jeton}">Lien de signature envoyé au client</a>` : ''}</div>
+    ${!prod(d.produit).modele.valide && !d.signature ? '<p class="muted" style="font-size:13px;margin-top:8px">Le modèle de contrat de ce produit est un brouillon : l\'envoi au client reste bloqué tant que vous ne l\'avez pas validé dans l\'onglet Contrats.</p>' : ''}
+    ${['Envoyé', 'Signé', 'Payé'].includes(d.statut) ? `<p class="muted" style="font-size:13px;margin-top:8px">${d.clientId ? 'Le client signe depuis son espace client, ou depuis le lien reçu par email.' : 'Le client signe depuis le lien reçu par email. Son espace client est créé après le paiement.'}</p>` : ''}
     ${d.relances.length ? `<p class="muted" style="font-size:13px;margin-top:8px">Relances envoyées : ${d.relances.map(n => n + ' jours').join(', ')}</p>` : ''}
     ${d.signature ? `<div class="blk"><div class="lb">Preuve de signature</div><div class="quote">${esc(d.signature.nom)} · ${fmt(d.signature.date)} · devis version ${d.signature.versionDevis} · modèle version ${d.signature.versionModele}\nEmpreinte des documents : ${esc(d.signature.empreinte)}\nAcceptations : ${d.signature.acceptations.join(', ')} · professionnel : oui · pouvoir d'engager : oui\n${esc(d.signature.preuve)}</div></div>` : ''}</div>`;
   $('#recalc').onclick = () => { const v = {criteres:{}}; $$('#crit input').forEach(i => { if (['tva', 'validite', 'mensuelManuel'].includes(i.name)) v[i.name] = +i.value; else v.criteres[i.name] = +i.value; }); v.criteres.surMesureDemande = false; v.criteres.defauts = false; api.majDevis(id, v); vueAdmin(); };
   $('#dsend') && ($('#dsend').onclick = () => { try { api.validerEtEnvoyer(id); vueAdmin(); toast('Devis envoyé avec le contrat'); } catch (x) { toast(x.message); } });
   $('#drej') && ($('#drej').onclick = () => { api.refuserDevis(id); vueAdmin(); });
-  $('#dpdf') && ($('#dpdf').onclick = () => voirDoc('Devis ' + d.num, d.documents.devis + d.documents.conditions + d.documents.annexe + sigBloc(d)));
-  $('#dprev') && ($('#dprev').onclick = () => { const x = documents(d); voirDoc('Aperçu ' + d.num, x.devis + x.conditions + x.annexe); });
+  $('#dpdf').onclick = () => { const x = d.documents || documents(d); voirDoc('Contrat ' + d.num, x.devis + x.conditions + x.annexe + sigBloc(d)); };
+  
 }
 function tabProduits(){
   const ps = api.produits();
