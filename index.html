@@ -590,6 +590,35 @@ footer p.about{display:block}
 .hero .txt{width:100%}
 .vs{overflow-x:auto!important;-webkit-overflow-scrolling:touch}
 .vs table{min-width:560px}
+
+/* centrage */
+.grp-t,.grp-h{text-align:center}
+.sport{justify-content:center;text-align:center;max-width:760px;margin-left:auto;margin-right:auto}
+.agc{align-items:center;text-align:center}
+.agh{justify-content:center}
+.agc .btn{align-self:center;text-align:center}
+.agc dl{justify-items:center}
+.agc dd{max-width:42ch}
+.agrid.g3,.agrid.g2{justify-content:center}
+.track>div:first-child,.about>div:first-child{text-align:center}
+.track .btn{margin-left:auto;margin-right:auto}
+
+/* 3D : décor en profondeur derrière les pages */
+#bg3d{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity .8s}
+#bg3d.on{opacity:.9}
+.page,footer{position:relative;z-index:1}
+/* 3D : apparition en perspective */
+.rv{transform:perspective(1100px) translateY(34px) rotateX(14deg) scale(.98);transform-origin:50% 100%}
+.rv.in{transform:none}
+/* 3D : cartes qui suivent la souris */
+.tilt{transform-style:preserve-3d;will-change:transform}
+.tilt>*{transform:translateZ(0)}
+.tilt.t-on{transition:transform .12s ease-out,box-shadow .3s!important;box-shadow:var(--ombre2)}
+.tilt.t-on .ic,.tilt.t-on .ic2,.tilt.t-on h3{transform:translateZ(28px)}
+.tilt::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.55),transparent 45%);opacity:0;transition:opacity .3s;mix-blend-mode:soft-light}
+.tilt.t-on::after{opacity:1}
+.agc,.plan,.mcard,.founder,.u,.aud{position:relative}
+@media (prefers-reduced-motion:reduce){#bg3d{display:none}.rv{transform:none}}
 </style>
 </head>
 <body>
@@ -608,11 +637,13 @@ footer p.about{display:block}
       <a href="/faq" data-r="faq">FAQ</a>
       <a href="/qui-sommes-nous" data-r="qui-sommes-nous">Qui sommes nous</a>
       <a href="/contact" data-r="contact">Contact</a>
+      <a href="/espace-client" data-ext>Espace client</a>
       <a href="/contact" class="btn btn-p btn-sm">Échange gratuit (1 h)</a>
     </div>
     <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button>
   </div>
 </nav>
+<canvas id="bg3d" aria-hidden="true"></canvas>
 <a href="/contact" class="btn btn-p fab" id="fab">Échange gratuit (1 h)</a>
 
 <!-- ACCUEIL -->
@@ -636,9 +667,9 @@ footer p.about{display:block}
     <div class="c">
       <div class="sh rv"><h2>Nos agents IA.</h2><p>Installation, puis maintenance mensuelle. Chaque agent prépare, vous validez.</p></div>
       <h3 class="grp-t rv">Pour les boutiques en ligne</h3>
-      <div class="tiles t4"><a href="/agents-ia#agent-recherche" class="tile rv" style="--h:#EAF0FF"><span class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span><span class="soon">À venir</span><h3>Recherche de produits</h3><p>Propose des produits à tester selon votre niche, votre pays et votre marge, avec les raisons de chaque choix.</p><span class="go">Voir l'agent <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span></a><a href="/agents-ia#agent-fiches" class="tile rv" style="--h:#FDECEF"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/></svg></span><span class="soon">À venir</span><h3>Création de fiches et de visuels</h3><p>Prépare les textes et les visuels de vos fiches produits.</p><span class="go">Voir l'agent <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span></a><a href="/agents-ia#agent-veille" class="tile rv" style="--h:#EAF0FF"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="soon">À venir</span><h3>Veille concurrents</h3><p>Suit les prix, les promotions et les publicités visibles de vos concurrents, et vous envoie des alertes.</p><span class="go">Voir l'agent <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span></a><a href="/agents-ia#agent-service" class="tile rv" style="--h:#FDECEF"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v11H8l-4 3z"/><path d="M8 10h8M8 13h5"/></svg></span><span class="soon">À venir</span><h3>Service client</h3><p>Répond aux questions de vos clients et passe la main à un humain quand il ne sait pas.</p><span class="go">Voir l'agent <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span></a></div>
+      <div class="tiles t4"><a href="/agents-ia#agent-recherche" class="tile rv" style="--h:#EAF0FF"><span class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span><h3>Recherche de produits</h3><p>Propose des produits à tester selon votre niche, votre pays et votre marge, avec les raisons de chaque choix.</p><span class="go">Voir l'agent <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span></a><a href="/agents-ia#agent-fiches" class="tile rv" style="--h:#FDECEF"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/></svg></span><h3>Création de fiches et de visuels</h3><p>Prépare les textes et les visuels de vos fiches produits.</p><span class="go">Voir l'agent <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span></a><a href="/agents-ia#agent-veille" class="tile rv" style="--h:#EAF0FF"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><h3>Veille concurrents</h3><p>Suit les prix, les promotions et les publicités visibles de vos concurrents, et vous envoie des alertes.</p><span class="go">Voir l'agent <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span></a><a href="/agents-ia#agent-service" class="tile rv" style="--h:#FDECEF"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v11H8l-4 3z"/><path d="M8 10h8M8 13h5"/></svg></span><h3>Service client</h3><p>Répond aux questions de vos clients et passe la main à un humain quand il ne sait pas.</p><span class="go">Voir l'agent <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span></a></div>
       <h3 class="grp-t rv">Pour les coachs, les salles et les clubs</h3>
-      <div class="tiles t3"><a href="/agents-ia#agent-suivi" class="tile rv" style="--h:#FDECEF"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></span><span class="soon">À venir</span><h3>Suivi sportif</h3><p>Prépare les bilans et les relances de vos adhérents.</p><span class="go">Voir l'agent <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span></a><a href="/agents-ia#agent-plans" class="tile rv" style="--h:#EAF0FF"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h10v18H7z"/><path d="M10 8h4M10 12h4M10 16h2"/></svg></span><span class="soon">À venir</span><h3>Plans personnalisés</h3><p>Prépare des plans d'entraînement adaptés au profil et aux objectifs de chaque adhérent.</p><span class="go">Voir l'agent <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span></a><a href="/agents-ia#agent-competition" class="tile rv" style="--h:#FDECEF"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 21h6M10 17h4"/></svg></span><span class="soon">À venir</span><h3>Préparation de compétition</h3><p>Prépare le programme d'un athlète jusqu'à la date de sa compétition.</p><span class="go">Voir l'agent <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span></a></div>
+      <div class="tiles t3"><a href="/agents-ia#agent-suivi" class="tile rv" style="--h:#FDECEF"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></span><h3>Suivi sportif</h3><p>Prépare les bilans et les relances de vos adhérents.</p><span class="go">Voir l'agent <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span></a><a href="/agents-ia#agent-plans" class="tile rv" style="--h:#EAF0FF"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h10v18H7z"/><path d="M10 8h4M10 12h4M10 16h2"/></svg></span><h3>Plans personnalisés</h3><p>Prépare des plans d'entraînement adaptés au profil et aux objectifs de chaque adhérent.</p><span class="go">Voir l'agent <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span></a><a href="/agents-ia#agent-competition" class="tile rv" style="--h:#FDECEF"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 21h6M10 17h4"/></svg></span><h3>Préparation de compétition</h3><p>Prépare le programme d'un athlète jusqu'à la date de sa compétition.</p><span class="go">Voir l'agent <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span></a></div>
       <p class="sport rv"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/></svg><span>Les plans et conseils sportifs sont toujours validés par le professionnel. Ils ne remplacent pas un avis médical.</span></p>
       <div class="row-c rv"><a href="/agents-ia" class="btn btn-s">Voir le détail des agents</a></div>
     </div>
@@ -687,22 +718,22 @@ footer p.about{display:block}
     <div class="c">
       <h2 class="grp-h rv">Pour les boutiques en ligne</h2>
       <div class="agrid g2"><article class="card agc rv" id="agent-recherche">
-            <div class="agh"><span class="ic2"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span><span class="soon">À venir</span></div>
+            <div class="agh"><span class="ic2"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span></div>
             <h3>Recherche de produits</h3>
             <dl><div><dt>Pour qui</dt><dd>Les boutiques en ligne.</dd></div><div><dt>Ce qu'il fait</dt><dd>Propose des produits à tester selon votre niche, votre pays et votre marge, avec les raisons de chaque choix.</dd></div><div><dt>Ce que vous validez</dt><dd>Vous choisissez les produits à tester.</dd></div><div><dt>Prix</dt><dd>Sur devis</dd></div></dl>
             <a href="/contact" class="btn btn-p btn-sm">Réserver mon échange gratuit (1 h) <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
           </article><article class="card agc rv" id="agent-fiches">
-            <div class="agh"><span class="ic2"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/></svg></span><span class="soon">À venir</span></div>
+            <div class="agh"><span class="ic2"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/></svg></span></div>
             <h3>Création de fiches et de visuels</h3>
             <dl><div><dt>Pour qui</dt><dd>Les boutiques en ligne et les marques.</dd></div><div><dt>Ce qu'il fait</dt><dd>Prépare les textes et les visuels de vos fiches produits.</dd></div><div><dt>Ce que vous validez</dt><dd>Vous validez chaque texte et chaque visuel avant publication.</dd></div><div><dt>Prix</dt><dd>Sur devis</dd></div></dl>
             <a href="/contact" class="btn btn-p btn-sm">Réserver mon échange gratuit (1 h) <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
           </article><article class="card agc rv" id="agent-veille">
-            <div class="agh"><span class="ic2"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="soon">À venir</span></div>
+            <div class="agh"><span class="ic2"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span></div>
             <h3>Veille concurrents</h3>
             <dl><div><dt>Pour qui</dt><dd>Les boutiques en ligne.</dd></div><div><dt>Ce qu'il fait</dt><dd>Suit les prix, les promotions et les publicités visibles de vos concurrents, et vous envoie des alertes.</dd></div><div><dt>Ce que vous validez</dt><dd>Vous décidez de la suite à donner à chaque alerte.</dd></div><div><dt>Prix</dt><dd>Sur devis</dd></div></dl>
             <a href="/contact" class="btn btn-p btn-sm">Réserver mon échange gratuit (1 h) <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
           </article><article class="card agc rv" id="agent-service">
-            <div class="agh"><span class="ic2"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v11H8l-4 3z"/><path d="M8 10h8M8 13h5"/></svg></span><span class="soon">À venir</span></div>
+            <div class="agh"><span class="ic2"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v11H8l-4 3z"/><path d="M8 10h8M8 13h5"/></svg></span></div>
             <h3>Service client</h3>
             <dl><div><dt>Pour qui</dt><dd>Les boutiques en ligne.</dd></div><div><dt>Ce qu'il fait</dt><dd>Répond aux questions de vos clients et passe la main à un humain quand il ne sait pas.</dd></div><div><dt>Ce que vous validez</dt><dd>Vous validez ses réponses pendant le test, puis votre équipe reprend la main dès qu'il ne sait pas répondre.</dd></div><div><dt>Prix</dt><dd>Sur devis</dd></div></dl>
             <a href="/contact" class="btn btn-p btn-sm">Réserver mon échange gratuit (1 h) <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
@@ -714,17 +745,17 @@ footer p.about{display:block}
       <h2 class="grp-h rv">Pour les coachs, les salles et les clubs</h2>
       <p class="sport rv"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/></svg><span>Les plans et conseils sportifs sont toujours validés par le professionnel. Ils ne remplacent pas un avis médical.</span></p>
       <div class="agrid g3"><article class="card agc rv" id="agent-suivi">
-            <div class="agh"><span class="ic2"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></span><span class="soon">À venir</span></div>
+            <div class="agh"><span class="ic2"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></span></div>
             <h3>Suivi sportif</h3>
             <dl><div><dt>Pour qui</dt><dd>Les coachs, les salles et les clubs.</dd></div><div><dt>Ce qu'il fait</dt><dd>Prépare les bilans et les relances de vos adhérents.</dd></div><div><dt>Ce que vous validez</dt><dd>Le coach valide chaque bilan et chaque relance avant envoi.</dd></div><div><dt>Prix</dt><dd>Sur devis</dd></div></dl>
             <a href="/contact" class="btn btn-p btn-sm">Réserver mon échange gratuit (1 h) <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
           </article><article class="card agc rv" id="agent-plans">
-            <div class="agh"><span class="ic2"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h10v18H7z"/><path d="M10 8h4M10 12h4M10 16h2"/></svg></span><span class="soon">À venir</span></div>
+            <div class="agh"><span class="ic2"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h10v18H7z"/><path d="M10 8h4M10 12h4M10 16h2"/></svg></span></div>
             <h3>Plans personnalisés</h3>
             <dl><div><dt>Pour qui</dt><dd>Les coachs, les salles et les clubs.</dd></div><div><dt>Ce qu'il fait</dt><dd>Prépare des plans d'entraînement adaptés au profil et aux objectifs de chaque adhérent.</dd></div><div><dt>Ce que vous validez</dt><dd>Le coach valide chaque plan avant envoi.</dd></div><div><dt>Prix</dt><dd>Sur devis</dd></div></dl>
             <a href="/contact" class="btn btn-p btn-sm">Réserver mon échange gratuit (1 h) <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
           </article><article class="card agc rv" id="agent-competition">
-            <div class="agh"><span class="ic2"><svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 21h6M10 17h4"/></svg></span><span class="soon">À venir</span></div>
+            <div class="agh"><span class="ic2"><svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 21h6M10 17h4"/></svg></span></div>
             <h3>Préparation de compétition</h3>
             <dl><div><dt>Pour qui</dt><dd>Les coachs, les salles et les clubs.</dd></div><div><dt>Ce qu'il fait</dt><dd>Prépare le programme d'un athlète jusqu'à la date de sa compétition.</dd></div><div><dt>Ce que vous validez</dt><dd>Le coach valide chaque programme avant envoi.</dd></div><div><dt>Prix</dt><dd>Sur devis</dd></div></dl>
             <a href="/contact" class="btn btn-p btn-sm">Réserver mon échange gratuit (1 h) <svg class="arr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
@@ -1218,7 +1249,7 @@ footer p.about{display:block}
       <div><a href="/" class="logo" translate="no"><svg viewBox="0 0 100 120" aria-hidden="true" style="width:24px;height:29px"><path d="M12 116 L50 6 L88 116" fill="none" stroke="#4D7CFF" stroke-width="11"/><circle cx="50" cy="70" r="8" fill="#FF3355"/><path d="M45.5 74 L54.5 74 L57.5 96 L42.5 96 Z" fill="#FF3355"/></svg><span class="m"><b>ARCANE</b><small>GROWTH</small></span></a><p class="about">Installation et maintenance d'agents IA pour les professionnels. Applications iOS et Android sur mesure.</p></div>
       <div><h4>Agents IA</h4><ul><li><a href="/agents-ia">Nos agents IA</a></li><li><a href="/deroulement">Déroulement</a></li><li><a href="/tarifs">Tarifs</a></li><li><a href="/faq">Questions fréquentes</a></li></ul></div>
       <div><h4>Applications</h4><ul><li><a href="/applications">Formules</a></li><li><a href="/applications/maintenance">Maintenance</a></li><li><a href="/applications/methode">Méthode</a></li><li><a href="/applications/conditions">Conditions</a></li></ul></div>
-      <div><h4>Arcane Growth</h4><ul><li><a href="/qui-sommes-nous">Qui sommes nous</a></li><li><a href="/contact">Échange gratuit (1 h)</a></li></ul></div>
+      <div><h4>Arcane Growth</h4><ul><li><a href="/qui-sommes-nous">Qui sommes nous</a></li><li><a href="/contact">Échange gratuit (1 h)</a></li><li><a href="/espace-client" data-ext>Espace client</a></li></ul></div>
       <div><h4>Légal</h4><ul><li><a href="/mentions-legales">Mentions légales</a></li><li><a href="/cgv">Conditions générales de vente</a></li><li><a href="/confidentialite">Confidentialité</a></li></ul></div>
     </div>
     <div class="bottom"><span>© <span id="yr">2026</span> <span translate="no">Arcane Growth</span></span><span>Agents IA pour les professionnels</span></div>
@@ -1281,7 +1312,7 @@ function go(p){
   else { history.pushState(null, '', '/' + path + (anchor ? '#' + anchor : '')); route(); }
 }
 document.addEventListener('click', e => {
-  const a = e.target.closest('a[href^="/"]');
+  const a = e.target.closest('a[href^="/"]:not([data-ext])');
   if (!a || e.metaKey || e.ctrlKey || e.shiftKey || a.target) return;
   e.preventDefault(); go(a.getAttribute('href'));
 });
@@ -1315,6 +1346,7 @@ function route(){
   current = r;
   observe($('.page.on'));
   GL.active(current === '');
+  if (typeof BG !== 'undefined') { BG.active(current !== ''); BG.reseed(Object.keys(META).indexOf(p)); }
   if (current === 'deroulement') G.start(); else G.stop();
   if (current === 'applications/methode') A.start(); else A.stop();
 }
@@ -1467,6 +1499,82 @@ function showLegal(k){
   $('#legalH1').textContent = LEGAL_T[k];
 }
 $$('.ltabs button').forEach(b => b.onclick = () => go('/' + LEGAL_BACK[b.dataset.l]));
+
+
+/* 3D : décor en profondeur sur toutes les pages (sauf l'accueil, qui a son grand A) */
+const BG = (function(){
+  const cv = $('#bg3d'); let on = false, running = false;
+  const api = {active(v){ on = v && !!R; cv.classList.toggle('on', on); if (on && !running) { running = true; requestAnimationFrame(frame); } }, reseed(){}};
+  let R; if (!window.THREE || RM) { cv.remove(); return api; }
+  try { R = new THREE.WebGLRenderer({canvas:cv, antialias:true, alpha:true}); } catch (e) { cv.remove(); R = null; return api; }
+  const mobile = matchMedia('(max-width:700px)').matches;
+  R.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2)); R.setClearColor(0, 0); R.outputEncoding = THREE.sRGBEncoding;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, .1, 100);
+  scene.add(new THREE.AmbientLight(0xffffff, .55));
+  const l1 = new THREE.DirectionalLight(0xffffff, .9); l1.position.set(3, 6, 8); scene.add(l1);
+  const l2 = new THREE.PointLight(0x4D7CFF, 10, 30); l2.position.set(-6, 2, 6); scene.add(l2);
+  const l3 = new THREE.PointLight(0xFF3355, 7, 30); l3.position.set(6, -3, 5); scene.add(l3);
+  const sh = new THREE.Shape();
+  sh.moveTo(-1.02, -1.15); sh.lineTo(-.06, 1.22); sh.lineTo(.06, 1.22); sh.lineTo(1.02, -1.15); sh.lineTo(.74, -1.15); sh.lineTo(0, .7); sh.lineTo(-.74, -1.15); sh.closePath();
+  const gA = new THREE.ExtrudeGeometry(sh, {depth:.3, bevelEnabled:true, bevelThickness:.04, bevelSize:.03, bevelSegments:4}); gA.center();
+  const glass = c => new THREE.MeshPhysicalMaterial({color:c, metalness:.2, roughness:.25, clearcoat:.8, transparent:true, opacity:.85});
+  const items = [], root = new THREE.Group(); scene.add(root);
+  const add = (mesh, x, y, z, s, spin) => { mesh.position.set(x, y, z); mesh.scale.setScalar(s); mesh.userData = {x, y, z, spin, ph:Math.random() * 6.28}; root.add(mesh); items.push(mesh); };
+  const kinds = [
+    () => new THREE.Mesh(gA, glass(0x0B1F4D)),
+    () => new THREE.Mesh(gA, glass(0x1F3FBF)),
+    () => new THREE.Mesh(new THREE.TorusGeometry(1, .06, 16, 90), glass(0x4D7CFF)),
+    () => new THREE.Mesh(new THREE.IcosahedronGeometry(.8, 0), new THREE.MeshBasicMaterial({color:0x1F3FBF, wireframe:true, transparent:true, opacity:.35})),
+    () => new THREE.Mesh(new THREE.TorusGeometry(1.2, .012, 8, 160), new THREE.MeshBasicMaterial({color:0xD7263D, transparent:true, opacity:.45})),
+    () => new THREE.Mesh(new THREE.OctahedronGeometry(.55, 0), glass(0xFF3355)),
+    () => new THREE.Mesh(new THREE.SphereGeometry(.35, 32, 16), glass(0x4D7CFF)),
+  ];
+  const COUNT = mobile ? 12 : 22, DEPTH = 46;
+  let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < COUNT; i++) {
+    const side = i % 2 ? 1 : -1;
+    const z = -2 - rnd() * 3, half = Math.tan(20 * Math.PI / 180) * (10 - z) * (innerWidth / innerHeight);
+    add(kinds[i % kinds.length](), side * half * (mobile ? .92 + rnd() * .12 : .8 + rnd() * .22), 4 - i * (DEPTH / COUNT) - rnd() * 1.5, z, mobile ? .32 + rnd() * .2 : .55 + rnd() * .6, (rnd() - .5) * .8);
+  }
+  const N = mobile ? 160 : 360, pos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { pos[i*3] = (rnd() - .5) * 22; pos[i*3+1] = 6 - rnd() * (DEPTH + 10); pos[i*3+2] = -2 - rnd() * 12; }
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(pg, new THREE.PointsMaterial({color:0x1F3FBF, size:.045, transparent:true, opacity:.4})); scene.add(pts);
+  const size = () => { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); };
+  size(); addEventListener('resize', size);
+  let tx = 0, ty = 0, mx = 0, my = 0, sy = 0;
+  addEventListener('pointermove', e => { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; }, {passive:true});
+  api.reseed = k => { root.scale.x = k % 2 ? -1 : 1; };
+  const clock = new THREE.Clock();
+  function frame(){
+    if (!on || document.hidden) { running = false; return; }
+    const t = clock.getElapsedTime(), max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    sy += (scrollY / max - sy) * .08; mx += (tx - mx) * .05; my += (ty - my) * .05;
+    items.forEach(m => { const u = m.userData; m.rotation.x = t * u.spin + u.ph; m.rotation.y = t * u.spin * .8 + u.ph; m.position.y = u.y + Math.sin(t * .6 + u.ph) * .25; });
+    pts.rotation.y = t * .01;
+    cam.position.set(mx * 1.4, -sy * DEPTH + 2 - my * .8, 10);
+    cam.lookAt(mx * 1.4, -sy * DEPTH + 2, 0);
+    R.render(scene, cam);
+    requestAnimationFrame(frame);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && on && !running) { running = true; requestAnimationFrame(frame); } });
+  return api;
+})();
+
+/* 3D : les cartes s'inclinent sous la souris */
+if (matchMedia('(hover:hover) and (pointer:fine)').matches && !RM) {
+  $$('.tile, .agc, .plan, .mcard, .founder, .u, .aud, .faq details, .sbtn, .facts > div').forEach(el => {
+    el.classList.add('tilt');
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      const k = el.matches('.faq details, .sbtn') ? 3 : 7;
+      el.classList.add('t-on');
+      el.style.transform = `perspective(900px) rotateX(${(.5 - y) * k}deg) rotateY(${(x - .5) * k}deg) translateZ(6px)`;
+      el.style.setProperty('--gx', x * 100 + '%'); el.style.setProperty('--gy', y * 100 + '%');
+    });
+    el.addEventListener('pointerleave', () => { el.classList.remove('t-on'); el.style.transform = ''; });
+  });
+}
 
 /* Scène 3D de l'accueil */
 const GL = (function(){

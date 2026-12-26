@@ -8,6 +8,25 @@
     {
       "source": "/applications/(maintenance|methode|conditions)",
       "destination": "/index.html"
+    },
+    {
+      "source": "/(espace-client|admin)",
+      "destination": "/espace.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(espace-client|admin|espace.html)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
     }
   ]
 }
